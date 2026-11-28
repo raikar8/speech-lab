@@ -3,6 +3,9 @@ package com.raikar.pocketvoice.core;
 /**
  * Streaming single-channel noise suppressor (week 13): 20 ms sqrt-Hann STFT with 10 ms hop at 16 kHz,
  * minimum-statistics noise tracking (running average during the first second), decision-directed a-priori SNR and a floored Wiener gain, weighted overlap-add.
+ * In {@link Mode#NEURAL} the same framing feeds 24 band features to a {@link GainPredictor} (the second capstone's
+ * RNNoise-style network) and the predicted band gains replace the Wiener gains; the noise tracker keeps running so the
+ * VAD sees the same noise estimate in both modes.
  *
  * Real-time contract: {@link #process} takes exactly HOP samples and returns HOP samples, allocates nothing, and
  * carries all state (input history, overlap-add tail, noise and SNR estimates) between calls. Algorithmic latency is
@@ -25,6 +28,21 @@ public final class NoiseSuppressor {
     public double alpha = 0.98, gMin = Math.pow(10, -15 / 20.0), bias = 1.5;
     public boolean enabled = true;
 
+    public enum Mode { WIENER, NEURAL }
+
+    public volatile Mode mode = Mode.WIENER;
+    private GainPredictor predictor;
+    private final BandGains bands = new BandGains(BINS);
+    private final float[] feats = new float[BandGains.N_FEAT], bandGain = new float[BandGains.NB];
+    private long predictNs;
+    private Mode lastMode = Mode.WIENER;
+
+    /** Attach the neural gain model (null detaches it; NEURAL mode then falls back to Wiener). */
+    public void setPredictor(GainPredictor p) { predictor = p; }
+
+    /** Nanoseconds spent in the neural predictor during the last {@link #process} call (0 in Wiener mode). */
+    public long lastPredictNanos() { return predictNs; }
+
     public NoiseSuppressor() { this(120); }
 
     /** @param minWindowFrames minimum-statistics search window in frames (120 = 1.2 s). */
@@ -38,6 +56,7 @@ public final class NoiseSuppressor {
     public double[] power() { return power; }
     public double[] noise() { return noise; }
     public double[] gain() { return gain; }
+    public float[] features() { return feats; }
 
     public void process(float[] in, float[] out) {
         System.arraycopy(history, HOP, history, 0, WIN - HOP);
@@ -71,6 +90,18 @@ public final class NoiseSuppressor {
             double g = enabled ? Math.max(xi / (1 + xi), gMin) : 1.0;
             gain[k] = g;
             a2prev[k] = g * g * power[k];
+        }
+        // features are updated every frame (so the delta feature is valid when switching modes mid-stream)
+        bands.features(power, feats);
+        predictNs = 0;
+        Mode m = mode;
+        if (m != lastMode && m == Mode.NEURAL && predictor != null) predictor.reset();   // start the GRU fresh
+        lastMode = m;
+        if (enabled && m == Mode.NEURAL && predictor != null) {
+            long t = System.nanoTime();
+            predictor.predict(feats, bandGain);
+            predictNs = System.nanoTime() - t;
+            bands.interpolate(bandGain, gMin, gain);
         }
         // apply gain to the full (Hermitian) spectrum
         for (int k = 0; k < WIN; k++) {

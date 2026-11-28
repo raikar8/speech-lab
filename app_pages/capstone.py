@@ -13,7 +13,7 @@ st.markdown(
     "VAD → endpointer → Whisper (ONNX Runtime) → on-device LLM → TTS, with every stage timestamped. The source is in "
     "the repository's `android/` folder; its README has the build steps, the model export script and the test "
     "protocol. This page analyses the CSV files the app writes.")
-t1, t2, t3 = st.tabs(["Build & test", "Analyse my session", "Questions to answer"])
+t1, t2, t4, t3 = st.tabs(["Build & test", "Analyse my session", "Capstone 2: neural NS A/B", "Questions to answer"])
 with t1:
     st.graphviz_chart("""digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fontname="Helvetica"];
 mic [label="AudioRecord\\n16 kHz float", fillcolor="#f2f2f2"]; rb [label="SPSC ring\\nbuffer", fillcolor="#f2f2f2"];
@@ -55,7 +55,7 @@ with t2:
         st.metric("Whisper real-time factor (median)", f"{df.asr_rtf.median():.2f}",
                   f"{df.asr_ms.median():.0f} ms for {df.audio_ms.median():.0f} ms of audio", delta_color="off")
     cols = [c for c in ["turn", "transcript", "reply", "end-of-turn wait", "ASR", "LLM first token", "TTS first audio",
-                        "total", "timeout_ms", "ns_on", "platform_fx"] if c in df]
+                        "total", "timeout_ms", "ns_on", "ns_type", "platform_fx"] if c in df]
     st.dataframe(df[cols], hide_index=True, width="stretch")
     st.subheader("WER of your transcripts")
     st.caption("Type what you actually said for each turn (one line per turn, in order).")
@@ -78,6 +78,55 @@ with t2:
         st.markdown(f"Deadline misses: **{int(perf.deadline_misses.sum())}** over {len(perf)} s · ring drops: "
                     f"**{int(perf.ring_dropped.max()) if 'ring_dropped' in perf else 0}** · front-end load "
                     f"≈ **{perf.mean_us.mean() / 100:.1f}%** of one core's real-time budget.")
+with t4:
+    st.markdown(
+        "**Capstone 2 — train your own RNNoise-style suppressor and race it against the Wiener filter on the phone.**\n\n"
+        "1. Train: `python android/tools/train_neural_ns.py --clean-dir <clean wavs> --noise-dir <noise wavs>` (or "
+        "`--synthetic` with no data). It prints SI-SDR/STOI against the Wiener baseline, exports `neural_ns.onnx` "
+        "(streamed one 10 ms frame at a time with an explicit GRU state) and writes test vectors that the Android core "
+        "test checks bit for bit against the Java framing.\n"
+        "2. `adb push neural_ns.onnx` to `files/models/neural_ns/` (the app's status line shows the exact path).\n"
+        "3. In the app choose **A/B: alternate every turn** and tick **Save each utterance as WAV**. Every turn is "
+        "recognised with the other suppressor, and each utterance is also saved as `_raw`, `_wiener` and `_neural` "
+        "renders of the *same* audio for listening.\n"
+        "4. Upload `turns.csv` below with your references to compare WER per suppressor, and the WAV renders to "
+        "listen side by side.")
+    st.graphviz_chart("""digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fontname="Helvetica", fillcolor="#eef5ff"];
+x [label="10 ms hop", fillcolor="#f2f2f2"]; stft [label="320-pt STFT\\n(shared)"]; f [label="24 band log-energies\\n+ deltas (48)"];
+gru [label="GRU 96 → GRU 96\\n→ 24 sigmoid gains\\n(ONNX Runtime)", fillcolor="#e8f7e8"]; w [label="Wiener DD gain\\n(161 bins)", fillcolor="#ffe9c7"];
+i [label="interpolate to\\n161 bins, floor"]; o [label="iSTFT + OLA"];
+x -> stft -> f -> gru -> i -> o; stft -> w -> o [style=dashed, label="Wiener mode"]; }""", width="stretch")
+    up2 = st.file_uploader("turns.csv from an A/B session", type="csv", key="cap-ab")
+    df2 = C.load_turns(up2.getvalue()) if up2 is not None else C.example_turns()
+    if up2 is None:
+        st.caption("Showing synthetic example data (alternating suppressors) until you upload a session.")
+    refs2 = st.text_area("What you actually said, one line per turn (optional, for WER)", height=100, key="cap-ab-refs")
+    lines2 = [l for l in refs2.splitlines() if l.strip()]
+    ab = C.ab_summary(df2, lines2 or None)
+    if ab.empty:
+        st.warning("This turns.csv has no ns_type column — record it with the updated app.")
+    else:
+        st.dataframe(ab.round(2), hide_index=True, width="stretch")
+        st.caption("A handful of turns gives wide confidence intervals; for a real comparison record 30+ turns per "
+                   "suppressor in the same noise and use the paired test from week 18.")
+    wavs = st.file_uploader("A/B renders (turnNNN_raw.wav, turnNNN_wiener.wav, turnNNN_neural.wav)", type="wav",
+                            accept_multiple_files=True, key="cap-ab-wavs")
+    if wavs:
+        from speechprep import signals as S
+        cols = st.columns(min(3, len(wavs)))
+        for i, f in enumerate(sorted(wavs, key=lambda f: f.name)):
+            x, _ = S.read_wav(f.getvalue())
+            with cols[i % len(cols)]:
+                st.caption(f"{f.name} · blind SNR estimate {C.snr_estimate_db(x):.1f} dB")
+                st.audio(f.getvalue(), format="audio/wav")
+    with st.expander("Why the neural suppressor might lose — and what to try"):
+        st.markdown(
+            "* **Data mismatch**: trained on synthetic speech or a narrow noise set, it will not generalise to your "
+            "voice and your car. Train on real clean speech (e.g. VCTK/LibriSpeech-derived sets) and noises like yours.\n"
+            "* **Capacity vs latency**: 24 bands cannot remove noise *between* harmonics; RNNoise adds a pitch "
+            "comb filter and PercepNet/DeepFilterNet add deep filtering for exactly this reason.\n"
+            "* **ASR vs ears**: it may sound better yet raise WER (week 15 D5) — compare both columns.\n"
+            "* **Compute**: check perf.csv — the network costs ~0.12 M multiply-accumulates per 10 ms frame (≈12 MMAC/s) plus ONNX Runtime call overhead.")
 with t3:
     st.markdown(
         "1. Which stage dominates your latency, and by how much would a semantic end-of-turn model change the total?\n"

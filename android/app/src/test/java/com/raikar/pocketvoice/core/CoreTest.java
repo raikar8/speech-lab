@@ -180,7 +180,10 @@ public class CoreTest {
         TurnRecord t = new TurnRecord();
         t.turn = 1; t.speechEnd = 100; t.endpoint = 400; t.transcript = "hi, \"there\"";
         String[] cols = TurnRecord.HEADER.split(",");
-        assertEquals(18, cols.length);
+        assertEquals(19, cols.length);
+        assertEquals("ns_type", cols[18]);
+        t.nsType = "neural";
+        assertTrue(t.toCsv().endsWith(",neural"));
         assertTrue(t.toCsv().contains("\"hi, \"\"there\"\"\""));
     }
 
@@ -193,5 +196,66 @@ public class CoreTest {
         assertEquals(1.0, s[4], 0);
         assertEquals(20_000.0, s[3], 1e-6);
         assertEquals(1, p.totalMisses());
+    }
+
+    /** Second capstone: the Java framing, band features and gain interpolation must match speechprep/neural_ns.py. */
+    @Test
+    public void neuralNsMatchesPythonReference() throws Exception {
+        InputStream is = getClass().getClassLoader().getResourceAsStream("neural_ns_ref.bin");
+        ByteBuffer b = ByteBuffer.wrap(new DataInputStream(is).readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
+        int frames = b.getInt(), hop = b.getInt(), nFeat = b.getInt(), nb = b.getInt();
+        assertEquals(NoiseSuppressor.HOP, hop);
+        assertEquals(BandGains.N_FEAT, nFeat);
+        assertEquals(BandGains.NB, nb);
+        float[] audio = new float[frames * hop];
+        for (int i = 0; i < audio.length; i++) audio[i] = b.getFloat();
+        final float[][] feats = new float[frames][nFeat], gains = new float[frames][nb];
+        for (int m = 0; m < frames; m++) for (int i = 0; i < nFeat; i++) feats[m][i] = b.getFloat();
+        for (int m = 0; m < frames; m++) for (int i = 0; i < nb; i++) gains[m][i] = b.getFloat();
+        float[] expected = new float[frames * hop];
+        for (int i = 0; i < expected.length; i++) expected[i] = b.getFloat();
+
+        NoiseSuppressor ns = new NoiseSuppressor();
+        ns.mode = NoiseSuppressor.Mode.NEURAL;
+        final int[] frame = {0};
+        final double[] maxFeatErr = {0};
+        ns.setPredictor(new GainPredictor() {
+            public void predict(float[] f, float[] out) {
+                for (int i = 0; i < f.length; i++) maxFeatErr[0] = Math.max(maxFeatErr[0], Math.abs(f[i] - feats[frame[0]][i]));
+                System.arraycopy(gains[frame[0]], 0, out, 0, out.length);
+                frame[0]++;
+            }
+            public void reset() { }
+        });
+        float[] in = new float[hop], out = new float[hop];
+        double maxOutErr = 0, peak = 0;
+        for (int m = 0; m < frames; m++) {
+            System.arraycopy(audio, m * hop, in, 0, hop);
+            ns.process(in, out);
+            for (int i = 0; i < hop; i++) {
+                maxOutErr = Math.max(maxOutErr, Math.abs(out[i] - expected[m * hop + i]));
+                peak = Math.max(peak, Math.abs(expected[m * hop + i]));
+            }
+        }
+        assertEquals(frames, frame[0]);
+        assertTrue("feature mismatch vs Python: " + maxFeatErr[0], maxFeatErr[0] < 1e-4);
+        assertTrue("output mismatch vs Python: " + maxOutErr + " (peak " + peak + ")", maxOutErr < 1e-5 * Math.max(peak, 1e-3) + 1e-6);
+    }
+
+    @Test
+    public void bandGainsInterpolationIsPartitionOfUnity() {
+        BandGains bg = new BandGains(NoiseSuppressor.BINS);
+        float[] ones = new float[BandGains.NB];
+        java.util.Arrays.fill(ones, 1f);
+        double[] g = new double[NoiseSuppressor.BINS];
+        bg.interpolate(ones, 0.0, g);
+        for (double v : g) assertEquals(1.0, v, 1e-9);
+        float[] f = new float[BandGains.N_FEAT];
+        double[] flat = new double[NoiseSuppressor.BINS];
+        java.util.Arrays.fill(flat, 1.0);
+        bg.features(flat, f);
+        // band energy of a flat unit spectrum = sum of the band's weights: band 0 gets bin 0 (1.0) + half of bin 1 = 1.5
+        assertEquals((Math.log10(1.5 + BandGains.EPS) + BandGains.LOG_OFFSET) / BandGains.LOG_SCALE, f[0], 1e-6);
+        assertEquals(f[0], f[BandGains.NB], 1e-9);   // first-frame delta = feature
     }
 }

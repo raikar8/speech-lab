@@ -4,7 +4,8 @@ A fully on-device, real-time **cascaded voice agent** you build in Android Studi
 
 ```
 mic (AudioRecord 16 kHz, float) ─► lock-free ring buffer ─► 10 ms real-time DSP thread:
-      own Wiener noise suppressor (week 13) ─► Sohn LR VAD (week 6) ─► hysteresis endpointer (week 7)
+      noise suppressor: own Wiener (week 13) or own neural GRU (capstone 2) ─► Sohn LR VAD (week 6)
+      ─► hysteresis endpointer (week 7)
                                                │ turn end
                                                ▼  worker thread
       Whisper ASR on ONNX Runtime (own log-mel + greedy decoding, weeks 9–11)
@@ -80,12 +81,70 @@ questions there. Keep a note of the phone model and Android version.
 `turns.csv` — one row per turn, times in ms since session start:
 `speech_start, speech_end` (frames where the VAD saw speech start/end), `endpoint` (turn end decided),
 `asr_done`, `llm_first_token`, `llm_done`, `tts_first_audio` (TTS `onStart`), `audio_ms`, `asr_ms`, `asr_rtf`,
-`llm_tokens`, settings, `transcript`, `reply`.
+`llm_tokens`, settings, `transcript`, `reply`, `ns_type` (`wiener` or `neural` — which suppressor processed the turn).
 
 `perf.csv` — one row per second of the real-time thread: mean/p50/p99/max compute per 10 ms frame (µs), deadline
 misses (> 10 ms), ring-buffer drops.
 
-## 5. Stretch goals
+## 5. Capstone 2 — your own neural noise suppressor
+
+Train an RNNoise-style suppressor, run it on the phone next to the Wiener filter, and find out which one your ears
+and Whisper prefer.
+
+```
+10 ms hop ─► 320-point STFT (shared with the Wiener path)
+   ─► 24 triangular band log-energies + their deltas (48 features)
+   ─► Linear(48→96)+tanh ─► GRU(96) ─► GRU(96) ─► Linear(96→24) ─► sigmoid      (ONNX Runtime, 1 thread)
+   ─► 24 band gains interpolated to 161 bins, −15 dB floor ─► iSTFT + overlap-add
+118,776 parameters · ≈0.12 M multiply-accumulates per frame (≈12 MMAC/s) · no look-ahead beyond the 10 ms framing
+```
+
+**1. Train (on a PC, CPU is enough).** A trained model is already in `models/neural_ns/` (see its `report.json` and
+`README.md` for the data, the held-out results and the licences). To train your own:
+
+```bash
+pip install torch onnx onnxruntime scipy soundfile pystoi
+git clone https://github.com/microsoft/MS-SNSD        # clean_train (VCTK), noise_train, clean_test, noise_test
+python tools/train_neural_ns.py --clean-dir MS-SNSD/clean_train --noise-dir MS-SNSD/noise_train \
+       --val-clean-dir MS-SNSD/clean_test --val-noise-dir MS-SNSD/noise_test --steps 6000
+python tools/train_neural_ns.py --synthetic --steps 300     # 2-minute smoke test without any data
+```
+
+It mixes speech and noise on the fly (SNR −5…30 dB plus some nearly clean input, random level and tilt), trains on
+`sqrt(gain)` errors with a 4th-power penalty (as RNNoise does), prints SI-SDR/STOI per input SNR for noisy / Wiener /
+neural on the **held-out** speakers and noise files, exports `neural_ns.onnx` (one frame per call, GRU state as an
+explicit input/output, checked against PyTorch) and writes `neural_ns_ref.bin`, test vectors that
+`CoreTest.neuralNsMatchesPythonReference` replays through the Java framing. Copy that file to
+`app/src/test/resources/` when you retrain.
+
+**2. Install the model.**
+
+```bash
+adb push models/neural_ns/neural_ns.onnx /sdcard/Android/data/com.raikar.pocketvoice/files/models/neural_ns/
+```
+
+Restart the app; the status line says *Neural NS loaded* (or where it looked).
+
+**3. Test protocol (sessions G–H).** Keep *Own noise suppressor* ticked, choose *A/B: alternate every turn*, tick
+*Feed ASR the enhanced audio* and *Save each utterance as WAV*. The CSV export button copies only the CSVs; fetch the
+WAVs with `adb pull /sdcard/Android/data/com.raikar.pocketvoice/files/sessions/`.
+
+| Session | Settings | What you learn |
+|---|---|---|
+| G · A/B in noise | the same noise as session B, 20+ turns, alternate suppressors | WER per suppressor (paired by utterance) |
+| H · A/B quiet | quiet room, 10+ turns | does either suppressor damage clean speech? |
+
+Every turn writes `turnNNN_raw.wav`, `turnNNN_wiener.wav` and `turnNNN_neural.wav` — the *same* utterance through
+both suppressors (rendered offline from the raw audio, so the comparison is fair even though the live turn used only
+one). In the Speech Lab app, the **Android capstone → Capstone 2** tab compares WER and ASR time per `ns_type` and
+plays the renders side by side. Check `perf.csv`: the neural path must still keep p99 frame time well under 10 ms.
+
+**What to expect.** On held-out data (MS-SNSD test speakers and noise files not used in training) the network helps
+most at low SNR and should leave nearly clean speech almost untouched; the Wiener path in this app is aggressive and
+also costs quality at high SNR. Whether either one lowers Whisper's WER is the open question this capstone answers
+(week 15 D5).
+
+## 6. Stretch goals
 
 * Replace the VAD with **Silero VAD** (ONNX) — keep the `Endpointer` and compare false triggers in noise.
 * Add a KV-cached decoder (export `past_key_values`) and measure the ASR speed-up.
@@ -97,16 +156,19 @@ misses (> 10 ms), ring-buffer drops.
 
 ```
 app/src/main/java/com/raikar/pocketvoice/
-  core/            pure Java, unit-tested: Fft, NoiseSuppressor, Vad, Endpointer, WhisperLogMel, WhisperTokenizer,
-                   MiniJson, GreedyDecoder, RingBufferF, PerfStats, TurnRecord, Wav
+  core/            pure Java, unit-tested: Fft, NoiseSuppressor (Wiener | neural), BandGains, GainPredictor, Vad,
+                   Endpointer, WhisperLogMel, WhisperTokenizer, MiniJson, GreedyDecoder, RingBufferF, PerfStats,
+                   TurnRecord, Wav
+  OnnxGainPredictor  ONNX Runtime session for the neural suppressor (direct buffers, reused every frame)
   AudioCapture     AudioRecord thread (URGENT_AUDIO priority) → ring buffer; optional platform AEC/NS/AGC
   VoiceAgent       real-time DSP loop + turn pipeline + CSV logging
   WhisperAsr       ONNX Runtime encoder/decoder + core front-end/decoder
   MediaPipeLlm / RuleLlm / LlmEngine   LLM stage
   Speaker          Android TextToSpeech with first-audio callback
   MainActivity     UI
-app/src/test/      JUnit tests for core/ (+ Hugging Face reference features)
-tools/export_whisper_onnx.py
+app/src/test/      JUnit tests for core/ (+ Hugging Face reference features, neural-NS reference vectors)
+models/neural_ns/  trained suppressor: neural_ns.onnx, neural_ns.pt, report.json, README.md
+tools/export_whisper_onnx.py, tools/train_neural_ns.py
 ```
 
 Note: this project was written and its pure-Java core tested without an Android SDK; the Android layer was

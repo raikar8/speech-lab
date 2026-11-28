@@ -6,14 +6,15 @@ package com.raikar.pocketvoice.core;
  */
 public final class TurnRecord {
     public static final String HEADER = "turn,speech_start,speech_end,endpoint,asr_done,llm_first_token,llm_done,"
-            + "tts_first_audio,audio_ms,asr_ms,asr_rtf,llm_tokens,ns_on,platform_fx,timeout_ms,llm_backend,transcript,reply";
+            + "tts_first_audio,audio_ms,asr_ms,asr_rtf,llm_tokens,ns_on,platform_fx,timeout_ms,llm_backend,transcript,reply,"
+            + "ns_type";
     public int turn;
     public double speechStart = Double.NaN, speechEnd = Double.NaN, endpoint = Double.NaN, asrDone = Double.NaN,
             llmFirstToken = Double.NaN, llmDone = Double.NaN, ttsFirstAudio = Double.NaN;
     public double audioMs, asrMs;
     public int llmTokens, timeoutMs;
     public boolean nsOn, platformFx;
-    public String llmBackend = "", transcript = "", reply = "";
+    public String llmBackend = "", transcript = "", reply = "", nsType = "";
 
     public double asrRtf() { return audioMs > 0 ? asrMs / audioMs : Double.NaN; }
 
@@ -26,6 +27,6 @@ public final class TurnRecord {
                 + num(llmFirstToken) + "," + num(llmDone) + "," + num(ttsFirstAudio) + "," + num(audioMs) + ","
                 + num(asrMs) + "," + (Double.isNaN(asrRtf()) ? "" : String.format(java.util.Locale.US, "%.3f", asrRtf()))
                 + "," + llmTokens + "," + (nsOn ? 1 : 0) + "," + (platformFx ? 1 : 0) + "," + timeoutMs + ","
-                + quote(llmBackend) + "," + quote(transcript) + "," + quote(reply);
+                + quote(llmBackend) + "," + quote(transcript) + "," + quote(reply) + "," + nsType;
     }
 }

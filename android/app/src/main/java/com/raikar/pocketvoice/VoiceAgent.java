@@ -34,6 +34,8 @@ public final class VoiceAgent {
         public boolean ownNs = true, platformFx = false, asrUsesEnhanced = true, speak = true, saveWavs = false,
                 bargeIn = false;
         public int timeoutMs = 700;
+        /** 0 = Wiener, 1 = neural (needs neural_ns.onnx), 2 = A/B: alternate Wiener/neural every turn. */
+        public int nsMode = 0;
     }
 
     private static final int HOP = NoiseSuppressor.HOP, SR = AudioCapture.SR;
@@ -62,10 +64,19 @@ public final class VoiceAgent {
     private int turnNo = 0;
     private FileWriter turnsCsv, perfCsv;
 
-    public VoiceAgent(Config cfg, Listener ui, WhisperAsr asr, LlmEngine llm, Speaker speaker, File sessionDir) {
+    private final float[] rawHistory = new float[MAX_UTT + PREROLL];  // unprocessed audio, for offline A/B renders
+    private final OnnxGainPredictor neural;
+
+    public VoiceAgent(Config cfg, Listener ui, WhisperAsr asr, LlmEngine llm, Speaker speaker, File sessionDir,
+                      OnnxGainPredictor neural) {
         this.cfg = cfg; this.ui = ui; this.asr = asr; this.llm = llm; this.speaker = speaker; this.sessionDir = sessionDir;
+        this.neural = neural;
         this.capture = new AudioCapture(ring, cfg.platformFx);
         ns.enabled = cfg.ownNs;
+        if (neural != null && cfg.nsMode > 0) {
+            try { ns.setPredictor(neural.newStream()); } catch (Exception e) { ui.onStatus("Neural NS unavailable: " + e); }
+        }
+        ns.mode = cfg.nsMode == 1 ? NoiseSuppressor.Mode.NEURAL : NoiseSuppressor.Mode.WIENER;
         ep.setTimeoutMs(cfg.timeoutMs);
     }
 
@@ -78,7 +89,7 @@ public final class VoiceAgent {
         perfCsv = new FileWriter(new File(sessionDir, "perf.csv"));
         perfCsv.write("second,mean_us,p50_us,p99_us,max_us,deadline_misses,ring_dropped\n");
         capture.start();
-        ui.onStatus("Listening · " + capture.info + " · NS " + (cfg.ownNs ? "on" : "off") + " · timeout " + cfg.timeoutMs + " ms");
+        ui.onStatus("Listening · " + capture.info + " · NS " + (cfg.ownNs ? nsName() : "off") + " · timeout " + cfg.timeoutMs + " ms");
         running = true;
         dsp = new Thread(this::dspLoop, "dsp");
         dsp.start();
@@ -96,7 +107,11 @@ public final class VoiceAgent {
             ns.process(in, out);
             double p = vad.process(ns.power(), ns.noise(), in);
             float[] keep = cfg.asrUsesEnhanced ? out : in;
-            for (int i = 0; i < HOP; i++) history[(int) ((written + i) % history.length)] = keep[i];
+            for (int i = 0; i < HOP; i++) {
+                int at = (int) ((written + i) % history.length);
+                history[at] = keep[i];
+                rawHistory[at] = in[i];
+            }
             written += HOP;
             long f = ep.frame();
             frameWallMs[(int) (f % frameWallMs.length)] = nowMs();
@@ -127,19 +142,29 @@ public final class VoiceAgent {
         t.speechEnd = frameWallMs[(int) ((endF - 1) % frameWallMs.length)];
         t.endpoint = nowMs();
         t.nsOn = cfg.ownNs; t.platformFx = cfg.platformFx; t.timeoutMs = cfg.timeoutMs; t.llmBackend = llm.name();
+        t.nsType = cfg.ownNs ? nsName() : "off";
+        if (cfg.nsMode == 2)   // A/B: the next turn uses the other suppressor
+            ns.mode = ns.mode == NoiseSuppressor.Mode.WIENER ? NoiseSuppressor.Mode.NEURAL : NoiseSuppressor.Mode.WIENER;
         // copy the utterance (pre-roll + speech + 200 ms tail) out of the history ring
         long endS = Math.min(written, endF * HOP + SR / 5);
         long startS = Math.max(Math.max(0, written - history.length + 1), startF * HOP - PREROLL);
         int n = (int) Math.min(MAX_UTT, endS - startS);
         float[] utt = new float[Math.max(n, 0)];
-        for (int i = 0; i < utt.length; i++) utt[i] = history[(int) ((startS + i) % history.length)];
+        float[] raw = new float[Math.max(n, 0)];
+        for (int i = 0; i < utt.length; i++) {
+            utt[i] = history[(int) ((startS + i) % history.length)];
+            raw[i] = rawHistory[(int) ((startS + i) % history.length)];
+        }
         t.audioMs = utt.length * 1000.0 / SR;
-        worker.submit(() -> runTurn(t, utt));
+        worker.submit(() -> runTurn(t, utt, raw));
     }
 
-    private void runTurn(TurnRecord t, float[] utt) {
+    private void runTurn(TurnRecord t, float[] utt, float[] raw) {
         try {
-            if (cfg.saveWavs) Wav.write(new File(sessionDir, String.format(Locale.US, "turn%03d.wav", t.turn)).getPath(), utt, utt.length, SR);
+            if (cfg.saveWavs) {
+                Wav.write(new File(sessionDir, String.format(Locale.US, "turn%03d.wav", t.turn)).getPath(), utt, utt.length, SR);
+                saveAbRenders(t.turn, raw);
+            }
             ui.onStatus("Turn " + t.turn + ": recognising " + Math.round(t.audioMs) + " ms of audio…");
             double a0 = nowMs();
             t.transcript = asr == null ? "" : asr.transcribe(utt);
@@ -171,6 +196,29 @@ public final class VoiceAgent {
             t.reply = "error: " + e;
         }
         finishTurn(t);
+    }
+
+    private String nsName() {
+        return ns.mode == NoiseSuppressor.Mode.NEURAL && neural != null ? "neural" : "wiener";
+    }
+
+    /** Offline A/B material: the same raw utterance through fresh Wiener and neural suppressors. */
+    private void saveAbRenders(int turn, float[] raw) {
+        try {
+            Wav.write(new File(sessionDir, String.format(Locale.US, "turn%03d_raw.wav", turn)).getPath(), raw, raw.length, SR);
+            for (int m = 0; m < (neural == null ? 1 : 2); m++) {
+                NoiseSuppressor s = new NoiseSuppressor();
+                if (m == 1) { s.setPredictor(neural.newStream()); s.mode = NoiseSuppressor.Mode.NEURAL; }
+                float[] in = new float[HOP], o = new float[HOP], y = new float[raw.length];
+                for (int i = 0; i + HOP <= raw.length; i += HOP) {
+                    System.arraycopy(raw, i, in, 0, HOP);
+                    s.process(in, o);
+                    System.arraycopy(o, 0, y, i, HOP);
+                }
+                Wav.write(new File(sessionDir, String.format(Locale.US, "turn%03d_%s.wav", turn, m == 0 ? "wiener" : "neural")).getPath(),
+                        y, y.length, SR);
+            }
+        } catch (Exception e) { ui.onStatus("A/B render failed: " + e); }
     }
 
     private final Object ttsLock = new Object();

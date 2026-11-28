@@ -37,6 +37,7 @@ sections = {
         page("embedded", "Embedded deployment guide", ":material/memory:"),
         page("atlas", "Model atlas", ":material/public:"),
         page("frontier", "Frontier watch (Nov 2026)", ":material/radar:"),
+        page("design", "System-design bank", ":material/architecture:"),
     ],
     "Build": [
         page("capstone", "Android capstone", ":material/phone_android:"),

@@ -25,6 +25,7 @@ PAGES = {
     "crash": "app_pages/crash.py",
     "compare": "app_pages/compare.py",
     "capstone": "app_pages/capstone.py",
+    "design": "app_pages/design.py",
     "settings": "app_pages/settings.py",
 }
 

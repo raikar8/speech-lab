@@ -38,6 +38,8 @@ public final class MainActivity extends Activity implements VoiceAgent.Listener 
     private ProgressBar meter;
     private Button startBtn, exportBtn;
     private CheckBox ownNs, platformFx, asrEnhanced, speak, saveWavs, bargeIn;
+    private android.widget.RadioGroup nsMode;
+    private OnnxGainPredictor neural;
     private SeekBar timeout;
     private TextView timeoutLabel;
     private VoiceAgent agent;
@@ -60,12 +62,22 @@ public final class MainActivity extends Activity implements VoiceAgent.Listener 
         root.addView(title);
         status = new TextView(this);
         root.addView(status);
-        ownNs = box(root, "Own noise suppressor (Wiener, week 13)", true);
+        ownNs = box(root, "Own noise suppressor (weeks 13–15)", true);
+        nsMode = new android.widget.RadioGroup(this);
+        String[] modes = {"Wiener (decision-directed, week 13)", "Neural (RNNoise-style, capstone 2)", "A/B: alternate every turn"};
+        for (int i = 0; i < modes.length; i++) {
+            android.widget.RadioButton rb = new android.widget.RadioButton(this);
+            rb.setText(modes[i]);
+            rb.setId(1000 + i);
+            nsMode.addView(rb);
+        }
+        nsMode.check(1000);
+        root.addView(nsMode);
         platformFx = box(root, "Platform AEC/NS/AGC (VOICE_COMMUNICATION source)", false);
         asrEnhanced = box(root, "Feed ASR the enhanced audio (else raw)", true);
         speak = box(root, "Speak replies (Android TTS)", true);
         bargeIn = box(root, "Allow barge-in (stop TTS when you talk)", false);
-        saveWavs = box(root, "Save each utterance as WAV (for WER checks)", false);
+        saveWavs = box(root, "Save each utterance as WAV (+ raw / Wiener / neural renders for A/B listening)", false);
         timeoutLabel = new TextView(this);
         root.addView(timeoutLabel);
         timeout = new SeekBar(this);
@@ -132,6 +144,11 @@ public final class MainActivity extends Activity implements VoiceAgent.Listener 
                   .append(wdir.getAbsolutePath()).append(". ");
             }
         } catch (Exception e) { sb.append("Whisper failed: ").append(e.getMessage()).append(". "); }
+        File ndir = new File(base, "neural_ns");
+        try {
+            if (OnnxGainPredictor.available(ndir)) { neural = new OnnxGainPredictor(ndir); sb.append("Neural NS loaded. "); }
+            else { ndir.mkdirs(); sb.append("No neural NS (copy ").append(OnnxGainPredictor.FILE).append(" to ").append(ndir.getAbsolutePath()).append("). "); }
+        } catch (Exception e) { sb.append("Neural NS failed: ").append(e.getMessage()).append(". "); }
         File task = new File(new File(base, "llm"), "model.task");
         try {
             if (task.exists()) { llm = new MediaPipeLlm(this, task.getAbsolutePath()); sb.append("LLM loaded. "); }
@@ -157,9 +174,14 @@ public final class MainActivity extends Activity implements VoiceAgent.Listener 
         VoiceAgent.Config c = new VoiceAgent.Config();
         c.ownNs = ownNs.isChecked(); c.platformFx = platformFx.isChecked(); c.asrUsesEnhanced = asrEnhanced.isChecked();
         c.speak = speak.isChecked(); c.saveWavs = saveWavs.isChecked(); c.bargeIn = bargeIn.isChecked(); c.timeoutMs = timeoutMs();
+        c.nsMode = nsMode.getCheckedRadioButtonId() - 1000;
+        if (c.nsMode > 0 && neural == null) {
+            status.setText("Neural NS model not loaded — using Wiener. See the status line above for where to copy neural_ns.onnx.");
+            c.nsMode = 0;
+        }
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
         sessionDir = new File(new File(getExternalFilesDir(null), "sessions"), stamp);
-        agent = new VoiceAgent(c, this, asr, llm == null ? new RuleLlm() : llm, speaker, sessionDir);
+        agent = new VoiceAgent(c, this, asr, llm == null ? new RuleLlm() : llm, speaker, sessionDir, neural);
         try {
             agent.start();
             startBtn.setText("Stop session");
@@ -212,6 +234,7 @@ public final class MainActivity extends Activity implements VoiceAgent.Listener 
     protected void onDestroy() {
         if (agent != null) agent.stop();
         try { if (asr != null) asr.close(); } catch (Exception ignored) { }
+        try { if (neural != null) neural.close(); } catch (Exception ignored) { }
         if (llm != null) llm.close();
         if (speaker != null) speaker.close();
         super.onDestroy();

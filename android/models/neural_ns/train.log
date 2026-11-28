@@ -1,0 +1,71 @@
+loaded 1599 clean and 128 noise files in 4 s
+train: 1599 clean / 128 noise · validation: 199 / 51
+model: 118,776 parameters
+step     1  loss 0.9087  0 s
+step   100  loss 0.4027  28 s
+step   200  loss 0.2324  56 s
+step   300  loss 0.2719  84 s
+step   400  loss 0.2751  112 s
+step   500  loss 0.1657  139 s
+step   600  loss 0.2156  167 s
+step   700  loss 0.1754  196 s
+step   800  loss 0.1568  224 s
+step   900  loss 0.1335  253 s
+step  1000  loss 0.1681  282 s
+step  1100  loss 0.1456  312 s
+step  1200  loss 0.1511  341 s
+step  1300  loss 0.1104  370 s
+step  1400  loss 0.1404  399 s
+step  1500  loss 0.2165  428 s
+{
+  "noisy": {
+    "si_sdr_db": 8.754520147390844,
+    "stoi": 0.8794118350710505
+  },
+  "wiener": {
+    "si_sdr_db": 4.845736621626281,
+    "stoi": 0.8424108795703728
+  },
+  "neural": {
+    "si_sdr_db": 7.676789353230194,
+    "stoi": 0.8708934003386345
+  },
+  "si_sdr_db_by_input_snr": {
+    "noisy": {
+      "0 dB": 0.015319714017321729,
+      "5 dB": 4.9765033706409145,
+      "10 dB": 10.02821106372434,
+      "20 dB": 19.998046441180797
+    },
+    "wiener": {
+      "0 dB": 0.020088473251214545,
+      "5 dB": 3.5689494379221487,
+      "10 dB": 6.719101024434667,
+      "20 dB": 9.074807550897088
+    },
+    "neural": {
+      "0 dB": 1.8933355507569776,
+      "5 dB": 5.97226637044813,
+      "10 dB": 9.810494043330442,
+      "20 dB": 13.031061448385225
+    }
+  },
+  "data": {
+    "clean_dir": "/tmp/dl/mssnsd/clean_train",
+    "noise_dir": "/tmp/dl/mssnsd/noise_train",
+    "val_clean_dir": "/tmp/dl/mssnsd/clean_test",
+    "val_noise_dir": "/tmp/dl/mssnsd/noise_test",
+    "train_files": [
+      1599,
+      128
+    ],
+    "val_files": [
+      199,
+      51
+    ]
+  },
+  "steps": 1500,
+  "params": 118776
+}
+ONNX vs torch (streamed, 200 frames): max |Δgain| = 2.53e-07
+wrote /tmp/nns_pilot/neural_ns.onnx /tmp/nns_pilot/neural_ns_ref.bin

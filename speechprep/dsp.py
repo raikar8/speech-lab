@@ -297,8 +297,9 @@ def mmse_stsa_gain(xi: np.ndarray, gamma: np.ndarray, g_min: float = 0.05) -> np
     """Ephraim–Malah MMSE short-time spectral amplitude gain."""
     from scipy.special import i0e, i1e
     v = xi / (1 + xi) * gamma
-    v = np.minimum(v, 500)
-    g = (np.sqrt(np.pi) / 2) * (np.sqrt(v) / np.maximum(gamma, 1e-12)) * ((1 + v) * i0e(v / 2) + v * i1e(v / 2))
+    vc = np.minimum(v, 500)                                   # the exact formula is only evaluated where it is stable
+    g = (np.sqrt(np.pi) / 2) * (np.sqrt(vc) / np.maximum(gamma, 1e-12)) * ((1 + vc) * i0e(vc / 2) + vc * i1e(vc / 2))
+    g = np.where(v > 500, xi / (1 + xi), g)                   # large v: the MMSE-STSA gain tends to the Wiener gain
     return np.clip(np.nan_to_num(g, nan=1.0), g_min, 1.0)
 
 
