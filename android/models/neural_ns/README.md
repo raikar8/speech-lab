@@ -12,6 +12,24 @@ Trained with `android/tools/train_neural_ns.py` (command in `report.json` → `d
 STOI/ESTOI/LSD, the classical suppressors and external models such as DeepFilterNet) is in
 `notebooks/03_enhancement_benchmark.ipynb`.
 
+## Results on held-out data
+
+SI-SDR (dB) on 40 mixtures of MS-SNSD `clean_test` speech with `noise_test` noise (from `report.json`):
+
+| Input SNR | 0 dB | 5 dB | 10 dB | 20 dB | mean | STOI |
+|---|---|---|---|---|---|---|
+| unprocessed | 0.0 | 5.0 | 10.0 | 20.0 | 8.8 | 0.879 |
+| the app's real-time Wiener (Python port) | 0.0 | 3.6 | 6.7 | 9.1 | 4.8 | 0.842 |
+| **this model** (1,500 steps) | **1.9** | **6.0** | 9.8 | 13.0 | 7.7 | 0.871 |
+| same recipe, 6,000 steps (not shipped) | 2.6 | 6.3 | 8.7 | 12.0 | 7.4 | 0.870 |
+
+How to read it: the network improves noisy speech at 0–5 dB and beats the app's Wiener filter at every SNR, but above
+~10 dB it still removes some speech, so the *unprocessed* signal scores higher there. The longer run traded
+high-SNR quality for low-SNR gains, so the shorter one is shipped (most phone use is at 10–20 dB). Notebook 03
+evaluates the same model against the course's *offline* Wiener and MMSE-STSA filters (512-point FFT, noise learned
+from leading silence), which do better on these mixtures than the app's real-time, minimum-statistics Wiener path.
+Your A/B sessions on the phone measure what matters most: WER and how it sounds in *your* noise.
+
 **Known limitation — speech-domain mismatch.** MS-SNSD's `clean_train` is entirely VCTK: ~3 s read sentences with a
 noise floor and few pauses. A first model trained on it hedged (gains ≈ 0.5 on clean speech from other corpora). The
 trainer therefore joins clips with real pauses and level changes, includes nearly clean input (30–50 dB SNR) and adds
