@@ -3,7 +3,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(15, "Vocoders & phase",
+lab_intro(20, "Vocoders & phase",
           "Acoustic models predict magnitude-like features (mel spectrograms) without phase. **Griffin–Lim** invents a "
           "consistent phase iteratively; neural vocoders learn to generate the waveform. Non-autoregressive TTS "
           "predicts **durations** and expands phoneme states with a **length regulator**; training durations can come "
@@ -17,10 +17,10 @@ lab_intro(15, "Vocoders & phase",
 
 t1, t2, t3, t4 = st.tabs(["Griffin–Lim", "Length regulator", "Monotonic alignment search", "μ-law"])
 with t1:
-    render("w15_griffin")
+    render("w20_griffin")
 with t2:
-    render("w15_length_regulator")
+    render("w20_length_regulator")
 with t3:
-    render("w15_mas")
+    render("w20_mas")
 with t4:
-    render("w15_mulaw")
+    render("w20_mulaw")

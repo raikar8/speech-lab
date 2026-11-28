@@ -1,4 +1,4 @@
-"""Figures for weeks 1–3: sound, sampling, spectra, spectrograms, speech production, noise and rooms."""
+"""Figures for weeks 1–4: sound, sampling, spectra, spectrograms, speech production, noise and rooms."""
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st

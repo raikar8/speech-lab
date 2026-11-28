@@ -7,7 +7,7 @@ from speechprep.figs.base import audio_source, noise, play, show, spec_fig
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(11, "Classical noise reduction",
+lab_intro(13, "Classical noise reduction",
           "Per STFT bin, estimate the noise power, the a-posteriori SNR γ = |Y|²/λ and a smoothed a-priori SNR ξ "
           "(decision-directed), then apply a gain: **spectral subtraction** √(1 − α/γ), **Wiener** ξ/(1+ξ), or "
           "**MMSE-STSA** (Ephraim–Malah). The noise estimate here comes from the first ~0.25 s, which must be "
@@ -48,4 +48,4 @@ if src == "synthetic":
     c2.metric("Segmental SNR", f"{S.seg_snr(x, e):.1f} dB", f"{S.seg_snr(x, e) - S.seg_snr(x, y):+.1f} dB")
     c3.metric("Input SI-SDR", f"{S.si_sdr(x, y):.1f} dB")
 with st.expander("The gain curves"):
-    render("w11_gains")
+    render("w13_gains")

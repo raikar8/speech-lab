@@ -98,22 +98,165 @@ def _env(y: np.ndarray, sr: int, ramp: float = 0.015) -> np.ndarray:
 class Segment:
     start: int  # sample index
     end: int
-    kind: str   # "vowel" | "fricative" | "silence"
-    label: str  # vowel name, fricative letter, or ""
+    kind: str   # "vowel" | "fricative" | "plosive" | "nasal" | "silence"
+    label: str  # vowel name, consonant letter, or ""
+
+
+# consonant inventory of the synthesiser: place-dependent burst band and F2 locus (Hz)
+PLOSIVES = {"b": (True, (300, 1500), 1000), "d": (True, (2500, 6000), 1800), "g": (True, (1500, 3200), 2300),
+            "p": (False, (300, 1500), 1000), "t": (False, (2500, 6000), 1800), "k": (False, (1500, 3200), 2300)}
+NASALS = {"m": 1000.0, "n": 1700.0}      # anti-resonance (zero) frequency of the nasal murmur
+FRICATIVES = ["s", "sh", "f", "h"]
+FRIC_LEVEL = {"s": 0.35, "sh": 0.35, "f": 0.12, "h": 0.1}   # /f/ and /h/ are weak
+
+
+def rosenberg_source(f0: np.ndarray, sr: int = SR, open_q: float = 0.5, jitter: float = 0.01, shimmer: float = 0.05,
+                     seed: int = 0) -> np.ndarray:
+    """Glottal flow derivative from Rosenberg pulses (rising cosine opening, falling closing phase), one pulse per
+    period of the per-sample f0 track, with random period (jitter) and amplitude (shimmer) perturbations."""
+    rng = np.random.default_rng(seed)
+    n = len(f0)
+    flow = np.zeros(n)
+    t = 0.0
+    while t < n:
+        i = int(t)
+        T = sr / max(f0[min(i, n - 1)], 40.0) * (1 + jitter * rng.standard_normal())
+        Tp, Tn = int(open_q * 0.7 * T), max(1, int(open_q * 0.3 * T))
+        a = 1 + shimmer * rng.standard_normal()
+        pulse = np.r_[0.5 * (1 - np.cos(np.pi * np.arange(Tp) / max(Tp, 1))), np.cos(0.5 * np.pi * np.arange(Tn) / Tn)]
+        j = min(n, i + len(pulse))
+        flow[i:j] += a * pulse[:j - i]
+        t += max(T, 2.0)
+    return np.diff(flow, prepend=0.0)
+
+
+def _tv_formant_filter(src: np.ndarray, tracks: np.ndarray, bws, sr: int = SR, block: int = 80,
+                       zeros: np.ndarray | None = None) -> np.ndarray:
+    """Cascade of second-order resonators whose frequencies follow `tracks` (n, n_formants), updated every block
+    (5 ms); optional anti-resonance track `zeros` (n,) for nasals. When the coefficients change, the filter state is
+    rebuilt from the past inputs and outputs (direct-form I semantics, `lfiltic`), so moving formants do not click."""
+    def tv(y, coef_fn):
+        out = np.zeros_like(y)
+        for b0 in range(0, len(y), block):
+            b, a = coef_fn(min(b0 + block // 2, len(y) - 1))
+            seg = y[b0:b0 + block]
+            if b0 == 0:
+                zi = np.zeros(max(len(a), len(b)) - 1)
+            else:
+                zi = sps.lfiltic(b, a, out[max(0, b0 - 2):b0][::-1], y[max(0, b0 - 2):b0][::-1])
+            out[b0:b0 + block], _ = sps.lfilter(b, a, seg, zi=zi)
+        return out
+
+    y = np.asarray(src, float)
+    for fi in range(tracks.shape[1]):
+        r = np.exp(-np.pi * bws[fi] / sr)
+
+        def res(i, fi=fi, r=r):
+            a = np.array([1.0, -2 * r * np.cos(2 * np.pi * tracks[i, fi] / sr), r * r])
+            return np.array([a.sum()]), a
+        y = tv(y, res)
+    if zeros is not None:
+        rz = np.exp(-np.pi * 150 / sr)
+
+        def zer(i):
+            bz = np.array([1.0, -2 * rz * np.cos(2 * np.pi * zeros[i] / sr), rz * rz])
+            return bz / bz.sum(), np.array([1.0])
+        y = tv(y, zer)
+    return y
+
+
+def _band_noise(n: int, lo: float, hi: float, rng, sr: int = SR) -> np.ndarray:
+    hi = min(hi, sr / 2 * 0.95)
+    b, a = sps.butter(4, [lo / (sr / 2), hi / (sr / 2)], btype="band")
+    return sps.lfilter(b, a, rng.standard_normal(n))
+
+
+def synth_syllable(onset: str | None, vowel_name: str, f0_start: float, f0_end: float, sr: int = SR, seed: int = 0,
+                   vowel_dur: float = 0.18, coda: str | None = None, vot: float | None = None):
+    """One CV(N) syllable with realistic acoustic cues. Returns (audio, list of (kind, label, n_samples))."""
+    rng = np.random.default_rng(seed)
+    parts, labels = [], []
+    F = np.array(VOWELS[vowel_name], float) * rng.uniform(0.96, 1.04)
+    nv = int(vowel_dur * sr)
+    trans = int(0.045 * sr)
+    tracks = np.tile(F, (nv, 1))
+    if onset in PLOSIVES:
+        voiced, band, locus = PLOSIVES[onset]
+        closure = int(rng.uniform(0.04, 0.07) * sr)
+        burst = int(0.008 * sr)
+        vot_s = vot if vot is not None else (rng.uniform(0.008, 0.02) if voiced else rng.uniform(0.045, 0.075))
+        vot = int(vot_s * sr)
+        clo = np.zeros(closure)
+        if voiced:   # voice bar: low-frequency periodic energy during the closure
+            clo = sps.lfilter(*sps.butter(2, 400 / (sr / 2)), rosenberg_source(np.full(closure, f0_start), sr, seed=seed))
+            clo = 0.05 * clo / (np.abs(clo).max() + 1e-9)
+        bu = _band_noise(burst, *band, rng, sr)
+        bu = (0.2 if band[0] < 1000 else 0.35) * bu / (np.abs(bu).max() + 1e-9) * np.hanning(burst)   # labials weakest
+        asp = np.zeros(0)
+        if vot > burst:   # aspiration: noise shaped by the upcoming vowel's formants
+            na = vot - burst
+            # aspiration = turbulence at the open glottis exciting the upper formants; F1 is missing (F1 cutback)
+            hp = sps.lfilter(*sps.butter(2, 600 / (sr / 2), "high"), rng.standard_normal(na))
+            asp = _tv_formant_filter(hp, np.tile(F[1:], (na, 1)), BANDWIDTHS[1:], sr)
+            fade = np.minimum(1.0, np.linspace(na / max(1, int(0.004 * sr)), 0, na))   # no click into the vowel
+            asp = 0.12 * asp / (np.abs(asp).max() + 1e-9) * np.linspace(1, 0.6, na) * fade
+        parts += [clo, bu, asp]
+        labels.append(("plosive", onset, closure + burst + len(asp)))
+        start_f = F.copy()
+        start_f[0] = 250.0
+        start_f[1] = locus
+        k = min(trans, nv)
+        tracks[:k] = start_f + (F - start_f) * np.linspace(0, 1, k)[:, None]
+    elif onset in NASALS:
+        nn = int(rng.uniform(0.06, 0.09) * sr)
+        mur_tracks = np.tile([260.0, 1150.0, 2400.0], (nn, 1))
+        src = rosenberg_source(np.full(nn, f0_start), sr, seed=seed + 1)
+        mur = _tv_formant_filter(src, mur_tracks, (60, 200, 250), sr, zeros=np.full(nn, NASALS[onset]))
+        mur = sps.lfilter([1, -0.95], [1], mur)
+        mur = 0.3 * _env(mur, sr) / (np.abs(mur).max() + 1e-9)
+        parts.append(mur)
+        labels.append(("nasal", onset, nn))
+        start_f = F.copy()
+        start_f[0] = 300.0
+        start_f[1] = 1100.0 if onset == "m" else 1700.0
+        k = min(trans, nv)
+        tracks[:k] = start_f + (F - start_f) * np.linspace(0, 1, k)[:, None]
+    elif onset in FRICATIVES:
+        fr = FRIC_LEVEL[onset] * fricative(onset, rng.uniform(0.08, 0.14), sr, seed=seed)
+        parts.append(fr)
+        labels.append(("fricative", onset, len(fr)))
+    f0 = np.linspace(f0_start, f0_end, nv)
+    src = rosenberg_source(f0, sr, seed=seed + 2)
+    v = _tv_formant_filter(src, tracks, BANDWIDTHS, sr)
+    v = sps.lfilter([1, -0.95], [1], v)
+    v = _env(v, sr, 0.02) / (np.abs(v).max() + 1e-9) * rng.uniform(0.7, 1.0)
+    parts.append(v)
+    labels.append(("vowel", vowel_name, nv))
+    if coda in NASALS:
+        nn = int(0.06 * sr)
+        src = rosenberg_source(np.full(nn, f0_end), sr, seed=seed + 3)
+        mur = _tv_formant_filter(src, np.tile([260.0, 1150.0, 2400.0], (nn, 1)), (60, 200, 250), sr,
+                                 zeros=np.full(nn, NASALS[coda]))
+        mur = 0.25 * _env(sps.lfilter([1, -0.95], [1], mur), sr) / (np.abs(mur).max() + 1e-9)
+        parts.append(mur)
+        labels.append(("nasal", coda, nn))
+    return np.concatenate(parts), labels
 
 
 def synth_utterance(seconds: float = 3.0, sr: int = SR, seed: int = 0, f0: float = 120.0,
                     pause_range=(0.12, 0.45), lead_silence: float = 0.4) -> tuple[np.ndarray, np.ndarray, list[Segment]]:
     """Speech-like audio with known ground truth.
 
-    Words are 1–3 syllables; each syllable is an optional fricative onset followed by a vowel.
-    Pitch falls slowly across each word (declination) with small jitter; words are separated by pauses.
+    Words have 1–3 syllables of the form (C)V(N): plosive onsets with closure, burst and voice-onset time, nasal and
+    fricative onsets, formant transitions from the consonant's locus into each vowel, Rosenberg glottal pulses with
+    jitter and shimmer, falling pitch across each word (declination) and a phrase-final fall, and pauses between words.
 
-    Returns (x, speech_mask, segments): x float in [-1, 1] at sr, a boolean mask per sample (True = speech),
-    and a list of Segment for alignment demos.
+    Returns (x, speech_mask, segments): x float in [-1, 1] at sr, a boolean mask per sample (True = speech, including
+    plosive closures inside words), and a list of Segment for alignment demos.
     """
     rng = np.random.default_rng(seed)
     names = list(VOWELS)
+    onsets = list(PLOSIVES) + list(NASALS) + FRICATIVES + [None, None]
     parts: list[np.ndarray] = []
     segs: list[Segment] = []
     pos = 0
@@ -127,23 +270,20 @@ def synth_utterance(seconds: float = 3.0, sr: int = SR, seed: int = 0, f0: float
     add(np.zeros(int(lead_silence * sr)), "silence", "")
     total = int(seconds * sr)
     while pos < total - int(0.6 * sr):
-        n_syl = rng.integers(1, 4)
-        word_f0 = f0 * rng.uniform(0.9, 1.15)
+        n_syl = int(rng.integers(1, 4))
+        word_f0 = f0 * rng.uniform(0.92, 1.12)
         for s in range(n_syl):
-            if rng.random() < 0.45:
-                fk = rng.choice(["s", "sh", "f", "h"])
-                add(0.35 * fricative(fk, rng.uniform(0.06, 0.13), sr, seed=int(rng.integers(1 << 30))), "fricative", fk)
-            v = names[rng.integers(len(names))]
-            dur = rng.uniform(0.12, 0.28)
-            n = int(dur * sr)
-            fs = word_f0 * (1 - 0.08 * s) * np.linspace(1.04, 0.96, n)
-            y = glottal_source(fs, sr, jitter=0.002, seed=int(rng.integers(1 << 30)))
-            fm = np.array(VOWELS[v]) * rng.uniform(0.95, 1.05)
-            for f, bw in zip(fm, BANDWIDTHS):
-                y = resonator(y, f, bw, sr)
-            y = sps.lfilter([1, -0.95], [1], y)
-            y = _env(y, sr) / (np.abs(y).max() + 1e-9) * rng.uniform(0.6, 1.0)
-            add(y, "vowel", v)
+            last = s == n_syl - 1
+            fa = word_f0 * (1 - 0.06 * s)
+            fb = fa * (0.85 if last else 0.97)
+            y, labs = synth_syllable(onsets[int(rng.integers(len(onsets)))], names[int(rng.integers(len(names)))],
+                                     fa, fb, sr, seed=int(rng.integers(1 << 30)),
+                                     vowel_dur=rng.uniform(0.12, 0.26) * (1.3 if last else 1.0),
+                                     coda=("m" if rng.random() < 0.5 else "n") if rng.random() < 0.2 else None)
+            off = 0
+            for kind, label, n in labs:
+                add(y[off:off + n], kind, label)
+                off += n
         add(np.zeros(int(rng.uniform(*pause_range) * sr)), "silence", "")
     if pos < total:
         add(np.zeros(total - pos), "silence", "")

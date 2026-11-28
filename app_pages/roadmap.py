@@ -14,12 +14,13 @@ cur = plan.week_day_for(start, today)
 
 st.title("Roadmap")
 st.markdown(
-    "20 weeks in seven phases, written for someone who has never studied speech technology. The order follows "
-    "the signal: first what sound is and how computers see it, then the big technologies in the order a voice "
-    "system uses them — **VAD** (is anyone speaking?), **ASR** (what was said?), **speech enhancement** (clean it "
-    "up), **TTS & codecs** (speak back) — then **audio LLMs**, which merge them, and finally **embedded "
-    "deployment**, ending with the Android capstone. Each technology is taught as an evolution: the classic "
-    "method first, then what replaced it and why."
+    "26 weeks (six months) in eight phases, written for someone who has never studied speech technology. The order "
+    "follows the signal: what sound is, the DSP toolkit, and how speech is produced, heard and transcribed; then the "
+    "technologies in the order a voice system uses them — **VAD** (is anyone speaking?), **ASR** (what was said?), "
+    "**speech enhancement** (clean it up), **hearing devices and quality measurement** (how do we know it's good?), "
+    "**coding, TTS and codecs** (transmit it, speak back); then **understanding beyond words and audio LLMs**, which "
+    "merge everything, and finally **real-time embedded deployment** with two Android capstones. Each technology is "
+    "taught as an evolution: the classic method first, then what replaced it and why."
 )
 
 rows = []

@@ -8,7 +8,7 @@ from speechprep.ui import go_theory, lab_link
 st.title("Embedded & real-time deployment guide")
 st.markdown(
     "What it takes to make each speech technology run **in real time on a device** — the constraints, where latency "
-    "comes from, typical budgets and the techniques that make it fit. Weeks 19–20 teach this in depth; every "
+    "comes from, typical budgets and the techniques that make it fit. Weeks 25–26 teach this in depth; every "
     "technology week ends with an *On the device* section."
 )
 t1, t2, t3, t4, t5 = st.tabs(["Latency factors", "Per technology", "Constraints & hardware", "Optimisation recipe",
@@ -19,8 +19,8 @@ with t1:
         "the algorithm uses) + **compute** (time to process one block — its p99, not its mean) + **I/O buffering** "
         "(driver/DMA buffers in and out) + **decision logic** (hangover, endpoint timeouts) + **transport** (network, "
         "codec frames, jitter buffers). Algorithmic terms don't shrink with a faster chip.")
-    render("w19_latency_terms")
-    render("w19_jitter")
+    render("w25_latency_terms")
+    render("w25_jitter")
 with t2:
     rows = [
         ["VAD", "10–32 ms chunk; hangover/min-silence 100–700 ms dominates", "0.1–2 MB (neural) / KBs (classical)",
@@ -36,7 +36,7 @@ with t2:
         ["Streaming ASR", "chunk (80–320 ms) + right context + emission delay; final after endpoint",
          "30–120 M params int8 (30–120 MB)", "1–5 GMAC/s", "transducer/CTC, chunked attention, caches, VAD gating"],
         ["Batch ASR (Whisper-class)", "seconds per utterance (30 s windows)", "39 M–1.5 B; int8/int4",
-         "4–100+ GMAC per s of audio", "VAD segmentation, decoder distillation, whisper.cpp"],
+         "~1–50 GMAC per s of audio for full 30 s windows (tiny → large); several × more per s of speech when short clips are padded to 30 s", "VAD segmentation, decoder distillation, whisper.cpp"],
         ["TTS", "time to first audio 100–250 ms good", "15 M–1 B", "1–10 GMAC/s (vocoder)",
          "stream by clause, chunked vocoder, keep RTF ≪ 1"],
         ["LLM (cascade)", "prefill + first token; decode is bandwidth-bound", "1–4 B int4 (0.5–2 GB)",
@@ -47,10 +47,10 @@ with t2:
     st.dataframe(pd.DataFrame(rows, columns=["Technology", "Latency drivers", "Memory", "Compute", "How to fit it"]),
                  hide_index=True, width="stretch")
     st.caption("Orders of magnitude for planning; see each week's 'On the device' section and measure on your hardware.")
-    render("w20_case_studies")
+    render("w26_case_studies")
 with t3:
-    render("w19_chips")
-    render("w19_fit")
+    render("w25_chips")
+    render("w25_fit")
     st.markdown(
         "- **Memory**: weights + activations (often the MCU limit) + state (RNN, conv caches, KV caches) + audio buffers.\n"
         "- **Bandwidth**: streaming inference re-reads weights every chunk; LLM decoding reads all weights per token.\n"
@@ -64,7 +64,7 @@ with t4:
         "3. **Quantise**: int8 per-channel weights (QAT for small models), int4 group-wise for big encoders/LLMs.\n"
         "4. **Prune / distil / low-rank** when needed (structured pruning, decoder distillation like Distil-Whisper).\n"
         "5. **Runtime**: fuse ops, pre-allocate, choose threads, delegate supported ops to NPU — then measure again.")
-    render("w20_quant")
+    render("w26_quant")
 with t5:
     st.markdown(
         "- [ ] Audio callback never allocates, locks, logs or does I/O; it copies into a lock-free ring buffer.\n"
@@ -78,5 +78,5 @@ with t5:
     c1, c2, c3 = st.columns(3)
     lab_link("embedded_budget", where=c1)
     lab_link("fixed_point", where=c2)
-    if c3.button("Week 19 theory", icon=":material/menu_book:"):
-        go_theory(19)
+    if c3.button("Week 25 theory", icon=":material/menu_book:"):
+        go_theory(25)

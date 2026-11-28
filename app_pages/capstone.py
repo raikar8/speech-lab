@@ -17,8 +17,8 @@ t1, t2, t3 = st.tabs(["Build & test", "Analyse my session", "Questions to answer
 with t1:
     st.graphviz_chart("""digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fontname="Helvetica"];
 mic [label="AudioRecord\\n16 kHz float", fillcolor="#f2f2f2"]; rb [label="SPSC ring\\nbuffer", fillcolor="#f2f2f2"];
-ns [label="Wiener NS\\n(week 11)", fillcolor="#e8f7e8"]; vad [label="Sohn VAD\\n(week 4)", fillcolor="#ffe9c7"]; ep [label="endpointer\\n(week 5)", fillcolor="#ffe9c7"];
-asr [label="Whisper ONNX\\nown log-mel + greedy\\n(weeks 7–9)", fillcolor="#eef5ff"]; llm [label="MediaPipe LLM\\nor fallback"]; tts [label="Android TTS\\n(week 15)", fillcolor="#f6dcf6"];
+ns [label="Wiener NS\\n(week 13)", fillcolor="#e8f7e8"]; vad [label="Sohn VAD\\n(week 6)", fillcolor="#ffe9c7"]; ep [label="endpointer\\n(week 7)", fillcolor="#ffe9c7"];
+asr [label="Whisper ONNX\\nown log-mel + greedy\\n(weeks 9–11)", fillcolor="#eef5ff"]; llm [label="MediaPipe LLM\\nor fallback"]; tts [label="Android TTS\\n(week 20)", fillcolor="#f6dcf6"];
 csv [label="turns.csv\\nperf.csv", shape=note, fillcolor="#fff"];
 mic -> rb -> ns -> vad -> ep -> asr -> llm -> tts; ep -> csv [style=dashed]; tts -> csv [style=dashed]; }""", width="stretch")
     st.markdown(
@@ -31,8 +31,8 @@ mic -> rb -> ns -> vad -> ep -> asr -> llm -> tts; ep -> csv [style=dashed]; tts
     st.markdown("**What is real-time here:** the capture thread and the 10 ms DSP thread never allocate or block; "
                 "ASR/LLM/TTS run on a worker thread. `perf.csv` proves it: p99 frame time and deadline misses per "
                 "second.")
-    if st.button("Read week 20 (capstone section)", icon=":material/menu_book:"):
-        go_theory(20, 5)
+    if st.button("Read week 26 (capstone section)", icon=":material/menu_book:"):
+        go_theory(26, 5)
 with t2:
     up = st.file_uploader("turns.csv from the app", type="csv", key="cap-turns")
     upp = st.file_uploader("perf.csv from the app (optional)", type="csv", key="cap-perf")
@@ -84,7 +84,7 @@ with t3:
         "2. What is the p99 frame time of the front-end and how many deadline misses did you get? Did it change "
         "after 10 minutes (thermal throttling)?\n"
         "3. Whisper-tiny's RTF on your phone — float vs int8? What's the trade-off in WER?\n"
-        "4. In noise (session B vs C): does feeding Whisper the enhanced audio help or hurt WER? Explain with week 13.\n"
+        "4. In noise (session B vs C): does feeding Whisper the enhanced audio help or hurt WER? Explain with week 15.\n"
         "5. Endpoint sweep: plot cut-offs vs response delay; which timeout would you ship?\n"
         "6. Compare your total with Moshi/GPT-4o's published latencies and with VoiceBench's quality findings: would "
         "you replace this cascade with an end-to-end model on a phone in 2026? Why or why not?")

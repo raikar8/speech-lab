@@ -3,7 +3,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(14, "Separation & generative enhancement",
+lab_intro(16, "Separation & generative enhancement",
           "Separating two talkers raises the **permutation problem**: outputs have no natural order, so training "
           "uses **permutation-invariant** losses. When degradation destroys information, a regression model predicts "
           "the **average** of plausible answers (blurry); **generative** models (diffusion, flow matching, codec LMs) "
@@ -17,8 +17,8 @@ lab_intro(14, "Separation & generative enhancement",
 
 t1, t2, t3 = st.tabs(["Permutation-invariant training", "Regression vs generative", "Diffusion in 2-D"])
 with t1:
-    render("w14_pit")
+    render("w16_pit")
 with t2:
-    render("w14_blur")
+    render("w16_blur")
 with t3:
-    render("w14_diffusion")
+    render("w16_diffusion")

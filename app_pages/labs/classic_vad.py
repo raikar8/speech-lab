@@ -8,7 +8,7 @@ from speechprep import signals as S
 from speechprep.figs.base import noise, play, show, utterance
 from speechprep.ui import lab_intro
 
-lab_intro(4, "Classical VAD",
+lab_intro(6, "Classical VAD",
           "Three classical detectors on the same noisy utterance: **energy** (frame dB vs an adaptive noise floor + "
           "margin), **energy + zero-crossing rate** (also accept quiet, high-ZCR frames — fricatives), and **Sohn's "
           "likelihood-ratio test** (per-bin SNR-weighted evidence, with noise tracking). Ground truth comes from the "

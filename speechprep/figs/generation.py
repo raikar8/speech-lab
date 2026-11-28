@@ -11,8 +11,8 @@ import pandas as pd
 from .. import dsp
 
 
-@viz("w15_griffin")
-def w15_griffin():
+@viz("w20_griffin")
+def w20_griffin():
     st.markdown("**Griffin–Lim: inventing a phase for a magnitude spectrogram.** Start from random phase, then "
                 "alternate between 'be a valid STFT' and 'have the right magnitude'.")
     it = st.slider("Iterations", 0, 64, 16, key=k("w15g-i"))
@@ -28,8 +28,8 @@ def w15_griffin():
                "vocoders (WaveNet, WaveRNN, HiFi-GAN) replaced Griffin–Lim after Tacotron 1.")
 
 
-@viz("w15_mulaw")
-def w15_mulaw():
+@viz("w20_mulaw")
+def w20_mulaw():
     mu = 255
     x = np.linspace(-1, 1, 400)
     y = np.sign(x) * np.log1p(mu * np.abs(x)) / np.log1p(mu)
@@ -49,8 +49,8 @@ def w15_mulaw():
                "WaveNet predicted one of 256 μ-law levels per sample with a softmax.")
 
 
-@viz("w15_length_regulator")
-def w15_length_regulator():
+@viz("w20_length_regulator")
+def w20_length_regulator():
     st.markdown("**FastSpeech's length regulator**: predict a duration for each phoneme, then repeat its hidden vector "
                 "that many frames.")
     speed = st.slider("Speaking-rate control α (durations × 1/α)", 0.5, 2.0, 1.0, key=k("w15l-a"))
@@ -66,8 +66,8 @@ def w15_length_regulator():
                "utterance length, and the model can't skip or repeat words (attention failures of Tacotron).")
 
 
-@viz("w15_mas")
-def w15_mas():
+@viz("w20_mas")
+def w20_mas():
     st.markdown("**Monotonic alignment search** (Glow-TTS/VITS): the best monotonic path through a text × frame "
                 "log-likelihood matrix, found by dynamic programming.")
     noise_lvl = st.slider("How noisy the likelihoods are", 0.0, 3.0, 1.0, key=k("w15m-n"))
@@ -95,8 +95,8 @@ def w15_mas():
                "predictor — no external aligner needed.")
 
 
-@viz("w16_rvq")
-def w16_rvq():
+@viz("w21_rvq")
+def w21_rvq():
     st.markdown("**Residual vector quantisation.** Quantise, subtract, quantise the remainder, repeat.")
     c1, c2 = st.columns(2)
     nq = c1.slider("Codebooks used", 1, 6, 3, key=k("w16r-q"))
@@ -120,8 +120,8 @@ def w16_rvq():
                "carries the coarsest — most 'semantic' — information.")
 
 
-@viz("w16_codecs")
-def w16_codecs():
+@viz("w21_codecs")
+def w21_codecs():
     rows = [
         ["Opus (SILK/CELT)", 2012, "48 kHz", "–", "–", "6–510 kbps", "DSP codec (LPC + MDCT), not tokens"],
         ["HuBERT k-means units", 2021, "16 kHz", "50", "1 × K=100–2000", "~0.3–0.55 kbps", "semantic only; can't rebuild the voice"],

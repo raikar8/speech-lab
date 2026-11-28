@@ -186,7 +186,7 @@ def w5_vad_models():
         ["Silero VAD v5", "2024", "CNN + LSTM on STFT", "~1–2 MB file", "<1 ms per 32 ms chunk on a CPU core*", "general purpose, 8/16 kHz"],
         ["pyannote segmentation 3.0", "2023", "SincNet + LSTM, multi-speaker", "~1.5 M", "GPU/CPU offline", "overlap-aware diarization"],
         ["Personal / target-speaker VAD", "2019–", "VAD conditioned on a speaker embedding", "~100 k+", "small", "only the enrolled user"],
-        ["End-of-turn models (Smart Turn, LiveKit, VAP)", "2022–", "audio and/or text transformer", "tens–hundreds of M", "phone/server", "voice agents"],
+        ["End-of-turn models (Smart Turn, LiveKit, VAP)", "2022–", "audio and/or text transformer", "~8 M (Smart Turn v3) to ~0.1–0.5 B (LLM-based text EOT)", "phone/server", "voice agents"],
     ], columns=["System", "Year", "How it decides", "Parameters", "Compute", "Built for"])
     st.dataframe(df, hide_index=True, width="stretch")
     st.caption("Approximate sizes from papers, repositories and model cards; *as stated by the Silero authors. "

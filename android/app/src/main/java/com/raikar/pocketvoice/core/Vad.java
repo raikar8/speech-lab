@@ -1,7 +1,7 @@
 package com.raikar.pocketvoice.core;
 
 /**
- * Statistical-model VAD (week 4) on the noise suppressor's power spectrum and noise estimate: mean Sohn
+ * Statistical-model VAD (week 6) on the noise suppressor's power spectrum and noise estimate: mean Sohn
  * log-likelihood ratio over 250–4000 Hz with decision-directed SNR, mapped to a probability with a logistic, plus an
  * energy floor so digital silence never counts as speech.
  */

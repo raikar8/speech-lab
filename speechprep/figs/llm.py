@@ -9,8 +9,8 @@ from .base import heat, k, noise, play, show, spec_fig, utterance, viz, wave_fig
 import pandas as pd
 
 
-@viz("w17_tokens")
-def w17_tokens():
+@viz("w23_tokens")
+def w23_tokens():
     st.markdown("**How many LLM tokens does audio cost?** Encoder frame rate × adapter downsampling.")
     c1, c2, c3 = st.columns(3)
     secs = c1.slider("Audio (s)", 1, 600, 30, key=k("w17t-s"))
@@ -31,8 +31,8 @@ def w17_tokens():
                "of context length. That's why adapters downsample aggressively and long audio is chunked.")
 
 
-@viz("w17_delay")
-def w17_delay():
+@viz("w23_delay")
+def w23_delay():
     st.markdown("**Predicting several codebooks per frame.** How audio LMs lay out RVQ tokens in time.")
     pat = st.radio("Pattern", ["flatten (one token per step)", "parallel (all codebooks at once)",
                                "delay (codebook q shifted by q steps)"], key=k("w17d-p"))
@@ -58,8 +58,8 @@ def w17_delay():
                "at almost parallel speed.")
 
 
-@viz("w18_waterfall")
-def w18_waterfall():
+@viz("w24_waterfall")
+def w24_waterfall():
     from ..voiceagent import STAGES_CASCADE, STAGES_E2E, waterfall
     st.markdown("**From end of user speech to first audio of the reply.** Adjust each stage.")
     arch = st.radio("Architecture", ["Cascaded (VAD → ASR → LLM → TTS)", "End-to-end speech LLM"], horizontal=True,
@@ -76,8 +76,8 @@ def w18_waterfall():
                "competitive.")
 
 
-@viz("w18_duplex")
-def w18_duplex():
+@viz("w24_duplex")
+def w24_duplex():
     st.markdown("**Half-duplex vs full-duplex.** Who is allowed to make sound when?")
     fig = go.Figure()
     rows = {"Half-duplex — user": [(0, 2.2), (4.6, 5.6)], "Half-duplex — agent": [(3.0, 4.6), (6.4, 8.0)],
@@ -97,8 +97,8 @@ def w18_duplex():
                "backchannels and interruptions are part of the model.")
 
 
-@viz("w18_compare")
-def w18_compare():
+@viz("w24_compare")
+def w24_compare():
     from ..voiceagent import COMPARISON
     st.dataframe(pd.DataFrame(COMPARISON, columns=["Dimension", "Cascaded VAD → ASR → LLM → TTS",
                                                    "End-to-end speech LLM"]), hide_index=True, width="stretch")

@@ -5,7 +5,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(5, "Endpointing & turn-taking",
+lab_intro(7, "Endpointing & turn-taking",
           "A voice agent must decide when the user has **finished their turn**. Silence-timeout endpointing waits for "
           "N ms of VAD silence — but people pause *within* turns. An **end-of-turn (EOT) model** looks at prosody "
           "and words at each pause and predicts whether the turn is complete, so it can respond fast after real ends "

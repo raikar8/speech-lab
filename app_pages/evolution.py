@@ -49,10 +49,10 @@ with tabs[-1]:
     st.markdown("**From five separate technologies to one voice agent.** Solid arrows: components a 2026 cascaded agent "
                 "uses; dashed: what end-to-end speech LLMs absorb.")
     st.graphviz_chart("""digraph G { rankdir=LR; compound=true; node [shape=box, style="rounded,filled", fontname="Helvetica"];
-subgraph cluster_front { label="front-end (weeks 11–14)"; style=dashed; aec [label="AEC", fillcolor="#e8f7e8"]; bf [label="beamforming", fillcolor="#e8f7e8"]; ns [label="noise suppression", fillcolor="#e8f7e8"]; }
-vad [label="VAD + end-of-turn\\n(weeks 4–5)", fillcolor="#ffe9c7"]; asr [label="ASR\\n(weeks 6–10)", fillcolor="#eef5ff"];
-llm [label="LLM\\n(text)", fillcolor="#f2f2f2"]; tts [label="TTS\\n(week 15)", fillcolor="#f6dcf6"]; codec [label="neural codec\\n(week 16)", fillcolor="#f6dcf6"];
-s2s [label="speech LLM\\n(weeks 17–18)", fillcolor="#ffd6d6"];
+subgraph cluster_front { label="front-end (weeks 13–16)"; style=dashed; aec [label="AEC", fillcolor="#e8f7e8"]; bf [label="beamforming", fillcolor="#e8f7e8"]; ns [label="noise suppression", fillcolor="#e8f7e8"]; }
+vad [label="VAD + end-of-turn\\n(weeks 6–7)", fillcolor="#ffe9c7"]; asr [label="ASR\\n(weeks 8–12)", fillcolor="#eef5ff"];
+llm [label="LLM\\n(text)", fillcolor="#f2f2f2"]; tts [label="TTS\\n(week 20)", fillcolor="#f6dcf6"]; codec [label="neural codec\\n(week 21)", fillcolor="#f6dcf6"];
+s2s [label="speech LLM\\n(weeks 23–24)", fillcolor="#ffd6d6"];
 aec -> bf -> ns -> vad -> asr -> llm -> tts; codec -> tts [style=dotted, label="tokens"];
 ns -> s2s [style=dashed]; s2s -> codec [style=dashed]; asr -> s2s [style=dashed, label="encoder"]; llm -> s2s [style=dashed, label="backbone"]; }""",
                       width="stretch")

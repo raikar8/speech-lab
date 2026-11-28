@@ -8,7 +8,7 @@ from __future__ import annotations
 import streamlit as st
 
 from .figs.base import REGISTRY
-from .figs import foundations, vad, asr, enhancement, generation, llm, embedded  # noqa: F401  (registers figures)
+from .figs import foundations, dsp, phonetics, vad, asr, enhancement, hearing, quality, coding, beyond, generation, llm, embedded  # noqa: F401,E501  (registers figures)
 
 
 def render(key: str) -> None:

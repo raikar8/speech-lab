@@ -1,7 +1,7 @@
 package com.raikar.pocketvoice.core;
 
 /**
- * Streaming segmenter (week 5): onset/offset hysteresis, minimum speech duration, and a silence timeout that ends
+ * Streaming segmenter (week 7): onset/offset hysteresis, minimum speech duration, and a silence timeout that ends
  * the turn. One call per 10 ms frame; O(1) per frame. Events are reported in frame indices.
  */
 public final class Endpointer {

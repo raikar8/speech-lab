@@ -60,7 +60,7 @@ public final class MainActivity extends Activity implements VoiceAgent.Listener 
         root.addView(title);
         status = new TextView(this);
         root.addView(status);
-        ownNs = box(root, "Own noise suppressor (Wiener, week 11)", true);
+        ownNs = box(root, "Own noise suppressor (Wiener, week 13)", true);
         platformFx = box(root, "Platform AEC/NS/AGC (VOICE_COMMUNICATION source)", false);
         asrEnhanced = box(root, "Feed ASR the enhanced audio (else raw)", true);
         speak = box(root, "Speak replies (Android TTS)", true);

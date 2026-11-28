@@ -5,16 +5,17 @@ st.title("Frontier watch — November 2026")
 st.markdown("What's changing fast, what to read first, and how to keep up. Items describe public releases and "
             "reports; check the primary source before relying on a number.")
 items = [
-    ("ASR: LLM decoders took the top of the leaderboards",
-     "Conformer/FastConformer encoders with LLM decoders lead the Hugging Face Open ASR Leaderboard; CTC/TDT models "
+    ("ASR: big encoders with Transformer/LLM decoders took the top of the leaderboards",
+     "Conformer/FastConformer encoders with Transformer decoders — increasingly pretrained LLMs — lead the Hugging Face Open ASR Leaderboard; CTC/TDT models "
      "remain the speed leaders. 2026 releases include Qwen3-ASR (Jan, 0.6 B/1.7 B, 52 languages, LLM forced aligner), "
-     "Cohere Transcribe (Mar, 2 B open model that took first place on release) and NVIDIA Nemotron 3.5 Transcribe "
+     "Cohere Transcribe (Mar, 2 B open Conformer encoder–decoder, not an LLM decoder, that took first place on release) and NVIDIA Nemotron 3.5 Transcribe "
      "(Oct, a mixture-of-experts checkpoint combining transcription, translation and speaker attribution). Leading "
      "open models are within about one WER point, so latency, licence, languages and long-form behaviour decide.",
      "Open ASR Leaderboard paper (arXiv 2510.06961); Qwen3-ASR report (arXiv 2601.21337)."),
-    ("Speech-to-speech goes mainstream, and full duplex goes open",
+    ("Speech-to-speech goes mainstream, and full duplex keeps advancing",
      "Real-time speech-to-speech is offered by major platforms (OpenAI's realtime models, Amazon Nova Sonic series, "
-     "Google's Live API models). Open full-duplex models followed Moshi — e.g. Block's Dessa (Oct 2026). Omni models "
+     "Google's Live API models). Full-duplex research models followed Moshi — e.g. Block's Dessa (Oct 2026 research "
+     "preview, trained only on speech; no weights released). Omni models "
      "(Qwen3-Omni, Qwen3.5-Omni in spring 2026, MiniCPM-o, LongCat-Flash-Omni) take audio, images and video in and "
      "stream speech out.",
      "Moshi (arXiv 2410.00037); Qwen3-Omni (arXiv 2509.17765); Qwen3.5-Omni report (arXiv 2604.15804)."),
@@ -40,7 +41,7 @@ items = [
      "Small ASR (Moonshine, Qwen3-ASR-0.6B, sherpa-onnx Zipformers), small omni/audio models (≤3 B), int4 Whisper via "
      "whisper.cpp, and phone NPUs make offline voice assistants practical; real-time front-ends (AEC, NS, VAD) remain "
      "DSP/real-time engineering.",
-     "Weeks 19–20 and the capstone."),
+     "Weeks 25–26 and the capstone."),
     ("Safety: deepfakes, watermarking, anti-spoofing",
      "Zero-shot cloning from seconds of audio makes voice authentication risky; watermarking (AudioSeal) and "
      "spoof-detection challenges (ASVspoof) matter for any product that synthesises or verifies voices.",

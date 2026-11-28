@@ -23,7 +23,7 @@ MODELS = [
     ["Silero-class VAD", 1.0, 0.05, "per 32 ms chunk"],
     ["DeepFilterNet-class NS", 2.0, 0.35, "48 kHz full-band"],
     ["Zipformer transducer (~70 M)", 70, 2.0, "streaming ASR"],
-    ["Whisper tiny (39 M)", 39, 4.0, "30 s windows; decoder extra"],
-    ["Whisper small (244 M)", 244, 25.0, "30 s windows"],
+    ["Whisper tiny (39 M)", 39, 0.8, "per s for full 30 s windows; short clips padded to 30 s cost far more per s of speech"],
+    ["Whisper small (244 M)", 244, 7.0, "per s for full 30 s windows"],
     ["1 B LLM decode (per token)", 1000, 1.0, "≈ 1 GMAC per generated token"],
 ]

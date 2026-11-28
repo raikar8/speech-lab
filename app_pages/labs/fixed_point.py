@@ -8,7 +8,7 @@ from speechprep.figs.base import play, show, utterance
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(20, "Fixed point & int8",
+lab_intro(26, "Fixed point & int8",
           "Q15 numbers are 16-bit integers read as fractions in [−1, 1). A Q15 FIR filter multiplies Q15 samples by "
           "Q15 coefficients into a wide accumulator, then rounds, shifts and **saturates** back to Q15. Too few bits "
           "add noise; no saturation turns overflows into loud clicks. For neural networks, int8 weights with "
@@ -41,6 +41,6 @@ play(yf, label="fixed-point output", where=c2)
 st.metric("Fixed-point vs float SNR", f"{S.snr_db(np.clip(ref, -1, 1), yf):.1f} dB")
 t1, t2 = st.tabs(["Biquad coefficient quantisation", "int8 per-tensor vs per-channel"])
 with t1:
-    render("w19_q15_biquad")
+    render("w25_q15_biquad")
 with t2:
-    render("w20_quant")
+    render("w26_quant")

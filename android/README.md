@@ -4,12 +4,12 @@ A fully on-device, real-time **cascaded voice agent** you build in Android Studi
 
 ```
 mic (AudioRecord 16 kHz, float) ─► lock-free ring buffer ─► 10 ms real-time DSP thread:
-      own Wiener noise suppressor (week 11) ─► Sohn LR VAD (week 4) ─► hysteresis endpointer (week 5)
+      own Wiener noise suppressor (week 13) ─► Sohn LR VAD (week 6) ─► hysteresis endpointer (week 7)
                                                │ turn end
                                                ▼  worker thread
-      Whisper ASR on ONNX Runtime (own log-mel + greedy decoding, weeks 7–9)
+      Whisper ASR on ONNX Runtime (own log-mel + greedy decoding, weeks 9–11)
       ─► on-device LLM (MediaPipe LLM Inference, Gemma .task) or rule-based fallback
-      ─► Android TextToSpeech (week 15)
+      ─► Android TextToSpeech (week 20)
 Every boundary is timestamped (monotonic clock) → turns.csv; per-second front-end health → perf.csv
 ```
 
@@ -67,8 +67,8 @@ turns, then *Copy last session CSVs to Downloads* (or `adb pull /sdcard/Android/
 |---|---|---|
 | A · baseline | own NS on, platform FX off, timeout 700 ms, LLM on | the full waterfall; dominant stage |
 | B · noise | as A, with a fan/TV/traffic noise at ~1 m; tick *Save WAVs* | VAD robustness; ASR errors in noise |
-| C · NS for ASR | as B but untick *Feed ASR the enhanced audio* | does enhancement help or hurt Whisper? (week 13) |
-| D · endpoint sweep | timeouts 300, 500, 900, 1200 ms (2–3 turns each, include a mid-sentence pause) | cut-offs vs response delay (week 5) |
+| C · NS for ASR | as B but untick *Feed ASR the enhanced audio* | does enhancement help or hurt Whisper? (week 15) |
+| D · endpoint sweep | timeouts 300, 500, 900, 1200 ms (2–3 turns each, include a mid-sentence pause) | cut-offs vs response delay (week 7) |
 | E · platform FX | platform FX on (VOICE_COMMUNICATION) | phone AEC/NS/AGC vs your own NS |
 | F · LLM off | remove/rename model.task | how much the LLM dominates latency |
 

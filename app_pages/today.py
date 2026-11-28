@@ -42,7 +42,7 @@ if today < start:
     st.page_link(PAGES["settings"], label="Settings", icon=":material/settings:")
     st.stop()
 if wd is None:
-    st.success("You've finished all 20 weeks. Build the Android capstone, use the Mock page and the Crash-course week "
+    st.success("You've finished all 26 weeks. Build the Android capstones, use the Mock page and the Crash-course week "
                "to stay sharp, and keep reviewing cards.")
     st.stop()
 

@@ -1,4 +1,4 @@
-"""Analysis of the Pocket Voice Agent's turns.csv / perf.csv (same stage definitions as exercise w18_latency_log)."""
+"""Analysis of the Pocket Voice Agent's turns.csv / perf.csv (same stage definitions as exercise w24_latency_log)."""
 from __future__ import annotations
 
 import io

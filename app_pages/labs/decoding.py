@@ -9,7 +9,7 @@ from speechprep import dsp
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(9, "Decoding with language models",
+lab_intro(11, "Decoding with language models",
           "A CTC model with no language model spells what it 'hears'. **Beam search** keeps the best prefixes; "
           "**shallow fusion** adds λ·log P_LM to every extension; **contextual biasing** adds a bonus while a "
           "hypothesis spells a phrase from a list (contacts, app names). Here the 'acoustic model' is simulated: "

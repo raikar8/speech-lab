@@ -1,4 +1,4 @@
-"""Speech Lab — a 20-week, day-by-day course in speech technology, from "what is sound?" to audio LLMs and
+"""Speech Lab — a 26-week, day-by-day course in speech technology, from "what is sound?" to audio LLMs and
 on-device deployment: VAD, ASR, speech enhancement, TTS, neural codecs, speech LLMs and embedded constraints.
 
 Run from the repository root:

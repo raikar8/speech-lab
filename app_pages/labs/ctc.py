@@ -5,7 +5,7 @@ from speechprep import dsp
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(7, "CTC explorer",
+lab_intro(9, "CTC explorer",
           "CTC lets a network output one symbol (or **blank**) per frame and defines the transcript as the "
           "**collapse** of that path: merge repeats, then drop blanks. The loss sums the probability of *every* path "
           "that collapses to the target, computed with a forward algorithm over the blank-interleaved label "

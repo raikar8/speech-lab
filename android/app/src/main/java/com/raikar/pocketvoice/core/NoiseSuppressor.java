@@ -1,7 +1,7 @@
 package com.raikar.pocketvoice.core;
 
 /**
- * Streaming single-channel noise suppressor (week 11): 20 ms sqrt-Hann STFT with 10 ms hop at 16 kHz,
+ * Streaming single-channel noise suppressor (week 13): 20 ms sqrt-Hann STFT with 10 ms hop at 16 kHz,
  * minimum-statistics noise tracking (running average during the first second), decision-directed a-priori SNR and a floored Wiener gain, weighted overlap-add.
  *
  * Real-time contract: {@link #process} takes exactly HOP samples and returns HOP samples, allocates nothing, and

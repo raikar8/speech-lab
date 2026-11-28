@@ -32,7 +32,7 @@ with t2:
         "~200 ms in practice on an L4 GPU (Défossez et al., 2024). GPT-4o: audio responses in as little as 232 ms, "
         "~320 ms on average (GPT-4o system card, 2024). LLaMA-Omni: response latency as low as ~226 ms (Fang et al., "
         "ICLR 2025). These numbers usually measure from the end of user speech with fast turn decisions.\n\n"
-        "**Cascades** add their stages. A measured on-device cascade (ChipChat, MLX on Apple silicon, 2025) reports "
+        "**Cascades** add their stages. A measured on-device cascade (ChipChat, MLX on a Mac Studio M2 Ultra, Apple, 2025) reports "
         "roughly 160 ms for streaming ASR, ~560 ms until the LLM is ready and ~900 ms to first audio. The biggest "
         "avoidable term is usually the end-of-turn wait.")
     c1, c2 = st.columns(2)
@@ -94,8 +94,8 @@ with t5:
         "| Emotion and prosody in and out (companions, coaching, translation) | **End-to-end** |\n"
         "| Both | **Hybrid**: E2E for turn-taking/onset, cascade for content |\n")
     st.markdown("Your capstone measures a real cascade on your phone so you can put numbers next to this table.")
-    if st.button("Read week 18", icon=":material/menu_book:"):
-        go_theory(18)
+    if st.button("Read week 24", icon=":material/menu_book:"):
+        go_theory(24)
 sources(["VoiceBench: Benchmarking LLM-Based Voice Assistants",
          "ESPnet-SDS: Unified Toolkit and Demo for Spoken Dialogue Systems",
          "Full-Duplex-Bench: A Benchmark to Evaluate Full-duplex Spoken Dialogue Models on Turn-taking Capabilities",

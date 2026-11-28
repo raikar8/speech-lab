@@ -3,7 +3,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(13, "Time-frequency masks",
+lab_intro(15, "Time-frequency masks",
           "Neural enhancement networks usually predict a **mask** M applied to the noisy STFT. Using the *true* clean "
           "and noise signals we can compute the **oracle** masks — the best a perfect network could do with each "
           "target: IBM (binary), IRM (ratio), PSM (phase-sensitive), cIRM (complex: exact). The phase test shows when "
@@ -13,6 +13,6 @@ lab_intro(13, "Time-frequency masks",
            "Listen to the IBM at low SNR: intelligible but harsh.",
            "In the phase test at −10 dB, which matters more: clean magnitude or clean phase?"])
 
-render("w13_masks")
+render("w15_masks")
 st.subheader("Does phase matter?")
-render("w13_phase")
+render("w15_phase")

@@ -3,7 +3,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(17, "Audio-LLM token budget",
+lab_intro(23, "Audio-LLM token budget",
           "An audio LLM turns seconds of audio into encoder frames, downsamples them in an **adapter**, and feeds the "
           "resulting **audio tokens** to the LLM with the text prompt. Cost: **prefill** ≈ 2 × parameters × tokens "
           "FLOPs (compute-bound), **decode** ≈ all weights read per generated token (memory-bandwidth-bound).",
@@ -13,7 +13,7 @@ lab_intro(17, "Audio-LLM token budget",
            "Fit a 7 B model on a phone: what bit width do you need? How fast is decoding at 50 GB/s?",
            "Halve the audio tokens per second and see prefill time fall."])
 
-render("w17_tokens")
+render("w23_tokens")
 st.subheader("Can my device run it?")
 c1, c2, c3 = st.columns(3)
 params = c1.number_input("LLM parameters (billions)", 0.1, 100.0, 7.0)

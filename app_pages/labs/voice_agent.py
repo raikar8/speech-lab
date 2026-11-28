@@ -6,7 +6,7 @@ from speechprep.figures import render
 from speechprep.ui import lab_intro
 from speechprep.voiceagent import STAGES_CASCADE, STAGES_E2E, waterfall
 
-lab_intro(18, "Voice-agent latency",
+lab_intro(24, "Voice-agent latency",
           "The latency a user feels is the time from the end of their speech to the first sound of the reply. In a "
           "**cascade** it is a sum of stages (end-of-turn wait, ASR finalisation, LLM first token, TTS first audio, "
           "buffers); in an **end-to-end speech LLM** it is the turn decision plus the first audio token and codec "
@@ -60,5 +60,5 @@ st.plotly_chart(fig.update_layout(height=300, yaxis_title="GFLOP per second (app
                 width="stretch")
 st.caption("A full-duplex model evaluates its full network every frame, listening or speaking; a cascade spends most "
            "compute only while replying.")
-render("w18_compare")
-render("w18_duplex")
+render("w24_compare")
+render("w24_duplex")

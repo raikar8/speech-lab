@@ -3,7 +3,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(12, "Beamforming & echo cancellation",
+lab_intro(14, "Beamforming & echo cancellation",
           "A microphone array weights and sums channels so sound from the look direction adds coherently. "
           "**Delay-and-sum** is fixed; **MVDR** adapts to the noise field and nulls interferers. Spacing d sets "
           "**spatial aliasing** above c/(2d). **GCC-PHAT** finds the time difference between mics. An **NLMS** "
@@ -20,10 +20,10 @@ lab_intro(12, "Beamforming & echo cancellation",
 
 t1, t2, t3, t4 = st.tabs(["Beam pattern", "MVDR vs DAS", "Echo cancellation", "Localisation"])
 with t1:
-    render("w12_beam")
+    render("w14_beam")
 with t2:
-    render("w12_mvdr")
+    render("w14_mvdr")
 with t3:
-    render("w12_nlms")
+    render("w14_nlms")
 with t4:
-    render("w12_gcc")
+    render("w14_gcc")

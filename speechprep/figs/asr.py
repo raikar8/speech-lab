@@ -243,8 +243,8 @@ def w9_ssl():
                "paper: ~49% of frames end up masked with p = 0.065, span 10.")
 
 
-@viz("w10_eer")
-def w10_eer():
+@viz("w12_eer")
+def w12_eer():
     st.markdown("**Speaker verification scores.** Same-speaker trials vs different-speaker trials.")
     sep = st.slider("How separable the embeddings are", 0.5, 4.0, 2.0, key=k("w10e-s"))
     rng = np.random.default_rng(0)
@@ -260,8 +260,8 @@ def w10_eer():
                "embeddings reach ~0.5–1% EER on VoxCeleb1-O.")
 
 
-@viz("w10_diarization")
-def w10_diarization():
+@viz("w12_diarization")
+def w12_diarization():
     st.markdown("**Diarization = segmentation + embeddings + clustering.** A synthetic 3-speaker conversation.")
     n_clusters = st.slider("Number of clusters chosen", 1, 5, 3, key=k("w10d-k"))
     rng = np.random.default_rng(3)

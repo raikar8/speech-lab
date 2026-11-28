@@ -7,7 +7,7 @@ from speechprep.figs.base import heat, show
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(6, "DTW & HMM decoding",
+lab_intro(8, "DTW & HMM decoding",
           "**DTW** aligns two sequences spoken at different speeds by dynamic programming over a frame-distance "
           "matrix — the basis of 1970s template recognisers. An **HMM** explains frames with hidden states that "
           "persist (self-loops) and advance; **Viterbi** finds the most likely state path. Both are the same idea: "

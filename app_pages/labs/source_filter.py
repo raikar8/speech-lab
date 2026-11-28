@@ -7,7 +7,7 @@ from speechprep import signals as S
 from speechprep.figs.base import noise, play, show, spec_fig
 from speechprep.ui import lab_intro
 
-lab_intro(3, "Vowel synthesiser & rooms",
+lab_intro(4, "Vowel synthesiser & rooms",
           "Voiced speech = a **glottal pulse train** (pitch f0, rich in harmonics) filtered by the **vocal tract**, "
           "whose resonances are the **formants** F1, F2, F3. F1 tracks jaw opening, F2 tongue frontness. Real "
           "recordings add **noise** (SNR) and **reverberation** (RT60).",

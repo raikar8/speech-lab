@@ -3,7 +3,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(8, "Streaming encoders",
+lab_intro(10, "Streaming encoders",
           "A streaming encoder must emit outputs while audio arrives. Its **attention mask** decides what each frame "
           "may see: everything (offline), only the past (causal), or its **chunk** plus the past (chunked). The "
           "latency of a chunked encoder ≈ ((chunk−1)/2 + right-context) × frame period + compute. SpecAugment masks "

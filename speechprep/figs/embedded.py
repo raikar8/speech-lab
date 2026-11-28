@@ -12,8 +12,8 @@ from scipy import signal as sps
 from ..embedded import CHIPS, MODELS
 
 
-@viz("w19_latency_terms")
-def w19_latency_terms():
+@viz("w25_latency_terms")
+def w25_latency_terms():
     st.markdown("**Where real-time latency comes from** for one block-based processing stage.")
     c1, c2, c3, c4, c5 = st.columns(5)
     frame = c1.slider("Frame/window (ms)", 1, 64, 20, key=k("w19l-f"))
@@ -35,8 +35,8 @@ def w19_latency_terms():
            " — tight: little headroom for jitter and other tasks." if util > 0.5 else " — comfortable."))
 
 
-@viz("w19_jitter")
-def w19_jitter():
+@viz("w25_jitter")
+def w25_jitter():
     st.markdown("**Deadlines and jitter.** Each 10 ms block must be processed before the next arrives. Average speed "
                 "isn't enough — the slowest block decides.")
     c1, c2, c3 = st.columns(3)
@@ -61,15 +61,15 @@ def w19_jitter():
                "threads) matter more than the mean; extra buffering hides them at the cost of latency.")
 
 
-@viz("w19_chips")
-def w19_chips():
+@viz("w25_chips")
+def w25_chips():
     df = pd.DataFrame(CHIPS, columns=["Target", "Example", "Compute (order of)", "RAM", "Typical speech workloads"])
     st.dataframe(df, hide_index=True, width="stretch")
     st.caption("Orders of magnitude for planning, not datasheet values — always benchmark the real chip.")
 
 
-@viz("w19_fit")
-def w19_fit():
+@viz("w25_fit")
+def w25_fit():
     st.markdown("**Will it fit?** Pick a model and a target.")
     c1, c2, c3 = st.columns(3)
     m = c1.selectbox("Model", [r[0] for r in MODELS], index=3, key=k("w19f-m"))
@@ -85,8 +85,8 @@ def w19_fit():
                "re-read every frame for small batches), operator support on the NPU, and threading.")
 
 
-@viz("w19_q15_biquad")
-def w19_q15_biquad():
+@viz("w25_q15_biquad")
+def w25_q15_biquad():
     st.markdown("**Coefficient quantisation.** A narrow low-frequency biquad (e.g. a 100 Hz high-pass or a hum notch) "
                 "with coefficients rounded to b bits.")
     bits = st.slider("Coefficient bits (fractional)", 6, 20, 12, key=k("w19q-b"))
@@ -106,8 +106,8 @@ def w19_q15_biquad():
                "second-order sections, or lattice/other structures.")
 
 
-@viz("w20_quant")
-def w20_quant():
+@viz("w26_quant")
+def w26_quant():
     st.markdown("**int8 weight quantisation: per-tensor vs per-channel.** A layer whose output channels have very "
                 "different ranges (common in speech models).")
     spread = st.slider("Range spread between channels (×)", 1, 100, 20, key=k("w20q-s"))
@@ -129,8 +129,8 @@ def w20_quant():
                "scales give every channel ~6 dB per bit. That's why per-channel int8 weights are the default.")
 
 
-@viz("w20_case_studies")
-def w20_case_studies():
+@viz("w26_case_studies")
+def w26_case_studies():
     rows = [
         ["Wake word on an MCU", "Cortex-M4/M7 or DSP, 256 KB–1 MB RAM", "DS-CNN/CRNN 20–100 k params, int8; MFCC front-end",
          "10–40 ms hop; decision over ~1 s window", "~1–5 mW always-on"],

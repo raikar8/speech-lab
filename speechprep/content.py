@@ -20,13 +20,14 @@ SOL_DIR = ROOT / "solutions"
 TEST_DIR = ROOT / "tests" / "exercises"
 
 PHASES = {
-    1: ("Sound & speech foundations", "What sound is, how computers store it, spectrograms, and how humans make and hear speech."),
+    1: ("Sound, signals & speech foundations", "What sound is, how computers store and analyse it, the DSP toolkit, and how humans produce, perceive and transcribe speech."),
     2: ("Voice activity detection", "Is anyone speaking? From energy thresholds to neural VADs and end-of-turn detection for voice agents."),
     3: ("Speech recognition (ASR)", "From template matching and HMMs to CTC, transducers, Conformers, Whisper and LLM-decoder ASR."),
     4: ("Speech enhancement & separation", "Removing noise, echo and reverberation: Wiener filters, beamformers, DNN masks and generative restoration."),
-    5: ("Speech generation & audio tokens", "Text-to-speech from formant synthesis to zero-shot voice cloning, and the neural codecs that turn audio into tokens."),
-    6: ("Audio LLMs & voice agents", "LLMs that listen and speak: audio encoders + LLMs, speech-to-speech, full-duplex models and how to build a voice agent."),
-    7: ("Embedded speech", "Making it run on the device: latency budgets, memory, fixed point, streaming, quantisation and real deployment case studies."),
+    5: ("Hearing devices & measuring speech quality", "Hearing aids under a 10 ms budget, and how speech systems are measured: acoustic test setups, ITU-T standards and listening tests."),
+    6: ("Speech coding, synthesis & audio tokens", "From PCM and CELP to Opus/EVS, text-to-speech from formants to zero-shot cloning, and the neural codecs that turn audio into tokens."),
+    7: ("Beyond words: understanding, audio LLMs & voice agents", "Spoken language understanding, translation, paralinguistics, deepfakes, and LLMs that listen and speak."),
+    8: ("Real-time embedded speech", "Making it run on the device: latency budgets, real-time engineering, fixed point, quantisation and the Android capstones."),
 }
 
 

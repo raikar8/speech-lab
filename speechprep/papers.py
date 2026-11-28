@@ -26,14 +26,17 @@ NOTE_FIELDS = [
 
 # Primary topic = the week the paper is assigned to (accurate by construction).
 WEEK_TOPIC: dict[str, str] = {
-    "W1": "Signals & DSP", "W2": "Signals & DSP", "W3": "Speech science & acoustics",
-    "W4": "Voice activity detection", "W5": "Voice activity detection",
-    "W6": "Classical ASR", "W7": "End-to-end ASR", "W8": "End-to-end ASR", "W9": "Foundation ASR & SSL",
-    "W10": "Speaker recognition & diarization",
-    "W11": "Speech enhancement", "W12": "Microphone arrays & echo", "W13": "Speech enhancement",
-    "W14": "Separation & generative enhancement",
-    "W15": "Text-to-speech", "W16": "Codecs & audio tokens", "W17": "Audio LLMs", "W18": "Audio LLMs",
-    "W19": "Embedded & real-time", "W20": "Embedded & real-time",
+    "W1": "Signals & DSP", "W2": "Signals & DSP", "W3": "Signals & DSP", "W4": "Speech science & acoustics",
+    "W5": "Speech science & acoustics",
+    "W6": "Voice activity detection", "W7": "Voice activity detection",
+    "W8": "Classical ASR", "W9": "End-to-end ASR", "W10": "End-to-end ASR", "W11": "Foundation ASR & SSL",
+    "W12": "Speaker recognition & diarization",
+    "W13": "Speech enhancement", "W14": "Microphone arrays & echo", "W15": "Speech enhancement",
+    "W16": "Separation & generative enhancement",
+    "W17": "Hearing devices", "W18": "Measurement & listening tests", "W19": "Speech coding",
+    "W22": "Understanding, security & fairness",
+    "W20": "Text-to-speech", "W21": "Codecs & audio tokens", "W23": "Audio LLMs", "W24": "Audio LLMs",
+    "W25": "Embedded & real-time", "W26": "Embedded & real-time",
 }
 # Cross-tags: strict patterns (word boundaries) matched against title + summary.
 CROSS_TAGS: dict[str, str] = {

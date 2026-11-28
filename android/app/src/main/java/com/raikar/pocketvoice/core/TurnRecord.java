@@ -2,7 +2,7 @@ package com.raikar.pocketvoice.core;
 
 /**
  * One conversational turn, timestamped with a monotonic clock in milliseconds relative to session start.
- * The CSV columns are what the Speech Lab Capstone page and exercise w18_latency_log expect.
+ * The CSV columns are what the Speech Lab Capstone page and exercise w24_latency_log expect.
  */
 public final class TurnRecord {
     public static final String HEADER = "turn,speech_start,speech_end,endpoint,asr_done,llm_first_token,llm_done,"

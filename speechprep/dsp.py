@@ -10,7 +10,7 @@ import numpy as np
 from . import signals as S
 
 
-# ============================================================== VAD (weeks 4–5)
+# ============================================================== VAD (weeks 6–7)
 def frame_energy_db(x: np.ndarray, frame: int = 400, hop: int = 160) -> np.ndarray:
     F = S.frame_signal(x, frame, hop)
     return 10 * np.log10(np.mean(F ** 2, axis=1) + 1e-12)
@@ -106,7 +106,7 @@ def hysteresis_segments(prob: np.ndarray, on: float = 0.5, off: float = 0.35, mi
     return segs
 
 
-# ============================================================== alignment & decoding (weeks 6–9)
+# ============================================================== alignment & decoding (weeks 8–11)
 def dtw(a: np.ndarray, b: np.ndarray) -> tuple[float, np.ndarray, list[tuple[int, int]]]:
     """Dynamic time warping between feature sequences a (n×d) and b (m×d) with Euclidean local cost and
     steps (1,0), (0,1), (1,1). Returns total cost, the accumulated-cost matrix and the optimal path."""
@@ -243,7 +243,7 @@ def ctc_prefix_beam(log_probs: np.ndarray, beam: int = 8, blank: int = 0, lm=Non
     return [(p, float(np.logaddexp(*v))) for p, v in sorted(beams.items(), key=lambda kv: -np.logaddexp(*kv[1]))]
 
 
-# ============================================================== speaker scoring (week 10)
+# ============================================================== speaker scoring (week 12)
 def cosine_scores(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     a = a / np.linalg.norm(a, axis=-1, keepdims=True)
     b = b / np.linalg.norm(b, axis=-1, keepdims=True)
@@ -259,7 +259,7 @@ def eer(target: np.ndarray, nontarget: np.ndarray) -> tuple[float, float]:
     return float((frr[i] + far[i]) / 2), float(ths[i])
 
 
-# ============================================================== enhancement (weeks 11, 13)
+# ============================================================== enhancement (weeks 13, 15)
 def noise_psd_init(P: np.ndarray, frames: int = 10) -> np.ndarray:
     return P[:frames].mean(0) + 1e-12
 
@@ -325,7 +325,7 @@ def oracle_masks(S_: np.ndarray, N_: np.ndarray) -> dict:
     return {"IBM": ibm, "IRM": irm, "PSM": psm, "cIRM": crm}
 
 
-# ============================================================== arrays & echo (week 12)
+# ============================================================== arrays & echo (week 14)
 def steering_vector(freq: float, angles_deg: np.ndarray, n_mics: int, spacing: float, c: float = 343.0):
     """Far-field steering vectors of a uniform linear array; returns (n_angles, n_mics)."""
     pos = np.arange(n_mics) * spacing
@@ -363,7 +363,7 @@ def nlms_aec(far: np.ndarray, mic: np.ndarray, taps: int = 256, mu: float = 0.5,
     return e, w
 
 
-# ============================================================== generation (weeks 15–16)
+# ============================================================== generation (weeks 20–21)
 def griffin_lim(mag: np.ndarray, n_iter: int = 32, n_fft: int = 512, hop: int = 128, length: int | None = None,
                 seed: int = 0) -> np.ndarray:
     rng = np.random.default_rng(seed)

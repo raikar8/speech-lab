@@ -44,8 +44,8 @@ COMPARISON = [
      "decisions"],
     ["Turn-taking", "Explicit VAD + endpoint/EOT model; barge-in by extra logic; no backchannels",
      "Full-duplex models listen while speaking: overlap, backchannels, interruptions are modelled"],
-    ["Answer quality / reasoning", "Inherits the full text LLM; benchmarks (VoiceBench, WildSpeech-Bench) found "
-     "ASR + LLM pipelines ahead of most end-to-end models", "Usually weaker reasoning and knowledge at equal size; "
+    ["Answer quality / reasoning", "Inherits the full text LLM; VoiceBench found ASR + LLM pipelines ahead of end-to-end models, and "
+     "WildSpeech-Bench found a naive pipeline comparable to several of them (but behind the best omni models)", "Usually weaker reasoning and knowledge at equal size; "
      "gap narrowing in 2025–26 omni models"],
     ["Robustness to accents/noise", "Depends on ASR; pipelines were more robust to input variations in VoiceBench",
      "Can use acoustic detail directly, but less robust in published comparisons"],

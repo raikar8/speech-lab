@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from . import content
 
-TOTAL_WEEKS = 20
+TOTAL_WEEKS = 26
 DAY_NAMES = {1: "Theory + code", 2: "Theory + code", 3: "Theory + code", 4: "Theory + code",
              5: "Theory + code", 6: "Lab & project", 7: "Review & self-test"}
 
@@ -22,8 +22,12 @@ LABS = {
                  "Build tones and chirps, sample them too slowly, and hear aliasing and quantisation noise."),
     "spectrogram": ("Spectrogram explorer", "app_pages/labs/spectrogram.py",
                     "Window length vs hop vs window type; linear, mel and MFCC views of your own voice."),
+    "filters": ("Filter designer, resampler & adaptive filters", "app_pages/labs/filters.py",
+                "Poles, zeros and group delay of real designs; polyphase resampling; an NLMS/RLS echo canceller."),
     "source_filter": ("Vowel synthesiser & rooms", "app_pages/labs/source_filter.py",
                       "Make vowels from a pitch pulse train and formant filters; add noise and reverberation."),
+    "phonetics": ("Spectrogram-reading gym", "app_pages/labs/phonetics.py",
+                  "Synthesise syllables, read their cues (bursts, VOT, formant transitions, frication) and test yourself."),
     "classic_vad": ("Classical VAD", "app_pages/labs/classic_vad.py",
                     "Energy, zero-crossing and Sohn's likelihood-ratio VAD against noise type and SNR."),
     "turn_taking": ("Endpointing & turn-taking", "app_pages/labs/turn_taking.py",
@@ -42,16 +46,24 @@ LABS = {
                    "Spectral subtraction, Wiener and MMSE-STSA gains, musical noise, and listening tests."),
     "arrays_aec": ("Beamforming & echo cancellation", "app_pages/labs/arrays_aec.py",
                    "Beam patterns of microphone arrays, spatial aliasing, and an NLMS echo canceller."),
+    "hearing_aid": ("Hearing-aid simulator", "app_pages/labs/hearing_aid.py",
+                    "Simulate a hearing loss, fit gain and WDRC compression, and hear delay combing and feedback howl."),
+    "quality_testing": ("Quality lab: metrics & listening tests", "app_pages/labs/quality_testing.py",
+                        "Run a mini MOS/MUSHRA test, put confidence intervals on it, and compare with objective metrics."),
     "masks": ("Time-frequency masks", "app_pages/labs/masks.py",
               "Oracle IBM, IRM, PSM and complex masks: how good can masking get, and why phase matters."),
     "separation": ("Separation & generative enhancement", "app_pages/labs/separation.py",
                    "The permutation problem in separation, and why regression gives blurry answers."),
     "vocoder": ("Vocoders & phase", "app_pages/labs/vocoder.py",
                 "Rebuild a waveform from a magnitude spectrogram with Griffin-Lim; durations and length regulation."),
+    "speech_coding": ("Build a toy codec", "app_pages/labs/speech_coding.py",
+                      "μ-law, ADPCM, an LPC vocoder and toy CELP; bitrate vs quality; packet loss and concealment."),
     "codec": ("Neural codec & RVQ", "app_pages/labs/codec.py",
               "Residual vector quantisation: codebooks, bitrate and distortion; token rates of real codecs."),
     "audio_llm": ("Audio-LLM token budget", "app_pages/labs/audio_llm.py",
                   "Seconds of audio → encoder frames → adapter → LLM tokens; context and cost of listening."),
+    "spoof_watermark": ("Deepfake defence lab", "app_pages/labs/spoof_watermark.py",
+                        "Embed and attack an audio watermark; score spoof detectors with EER and DET curves."),
     "voice_agent": ("Voice-agent latency", "app_pages/labs/voice_agent.py",
                     "Cascaded vs end-to-end vs full-duplex: a millisecond-by-millisecond latency waterfall."),
     "embedded_budget": ("Embedded budget calculator", "app_pages/labs/embedded_budget.py",

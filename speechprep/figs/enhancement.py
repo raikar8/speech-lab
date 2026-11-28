@@ -17,8 +17,8 @@ def _mix(snr, kind, seed=5, seconds=3.0):
     return x, y, n, mask
 
 
-@viz("w11_gains")
-def w11_gains():
+@viz("w13_gains")
+def w13_gains():
     st.markdown("**Suppression rules: gain applied to a bin vs that bin's SNR.**")
     xi_db = np.linspace(-25, 25, 200)
     xi = 10 ** (xi_db / 10)
@@ -32,8 +32,8 @@ def w11_gains():
                "at low SNR. Real systems also floor the gain (e.g. −15 to −25 dB) to avoid artefacts.")
 
 
-@viz("w11_demo")
-def w11_demo():
+@viz("w13_demo")
+def w13_demo():
     c1, c2, c3 = st.columns(3)
     method = c1.radio("Method", ["subtraction", "wiener", "mmse"], horizontal=True, key=k("w11d-m"))
     snr = c2.slider("Input SNR (dB)", -5, 20, 5, key=k("w11d-s"))
@@ -53,8 +53,8 @@ def w11_demo():
                "non-stationary noise (babble) is barely touched.")
 
 
-@viz("w11_musical")
-def w11_musical():
+@viz("w13_musical")
+def w13_musical():
     over = st.slider("Over-subtraction factor α", 0.5, 4.0, 1.0, key=k("w11m-a"))
     floor = st.select_slider("Spectral floor β", [0.0, 0.01, 0.05, 0.1, 0.2], 0.0, key=k("w11m-f"))
     n = noise("white", S.SR * 2, 9) * 0.1
@@ -68,8 +68,8 @@ def w11_musical():
                "kills more of them but distorts speech; a floor β leaves a smoother residual hiss that masks them.")
 
 
-@viz("w11_noise_tracking")
-def w11_noise_tracking():
+@viz("w13_noise_tracking")
+def w13_noise_tracking():
     st.markdown("**Tracking the noise during speech (minimum statistics idea).** One frequency bin (~1 kHz).")
     win = st.slider("Minimum-search window (frames)", 10, 150, 80, key=k("w11t-w"))
     x, y, n, _ = _mix(5, "pink", seconds=5.0)
@@ -92,8 +92,8 @@ def w11_noise_tracking():
                "slower to the step at 2.5 s.")
 
 
-@viz("w12_beam")
-def w12_beam():
+@viz("w14_beam")
+def w14_beam():
     c1, c2, c3, c4 = st.columns(4)
     m = c1.slider("Microphones", 2, 16, 4, key=k("w12b-m"))
     d = c2.slider("Spacing (cm)", 1.0, 20.0, 4.0, key=k("w12b-d")) / 100
@@ -110,8 +110,8 @@ def w12_beam():
                f"{(m - 1) * d * 100:.0f} cm: at low frequencies the beam is wide no matter how you steer it.")
 
 
-@viz("w12_mvdr")
-def w12_mvdr():
+@viz("w14_mvdr")
+def w14_mvdr():
     st.markdown("**MVDR vs delay-and-sum with an interferer.** Target at 90°, a loud interferer elsewhere.")
     c1, c2 = st.columns(2)
     inter = c1.slider("Interferer direction (°)", 0, 180, 40, key=k("w12m-i"))
@@ -132,8 +132,8 @@ def w12_mvdr():
                "it cancel the target itself.")
 
 
-@viz("w12_nlms")
-def w12_nlms():
+@viz("w14_nlms")
+def w14_nlms():
     st.markdown("**Echo cancellation with NLMS.** The far-end voice plays from the loudspeaker; the filter learns the "
                 "echo path and subtracts it.")
     c1, c2, c3 = st.columns(3)
@@ -168,8 +168,8 @@ def w12_nlms():
                "suppressor after the linear filter.")
 
 
-@viz("w12_gcc")
-def w12_gcc():
+@viz("w14_gcc")
+def w14_gcc():
     st.markdown("**Where is the talker? GCC-PHAT time-difference of arrival between two mics.**")
     delay = st.slider("True delay (samples at 16 kHz)", -20, 20, 7, key=k("w12g-d"))
     rt = st.slider("Reverberation RT60 (s)", 0.0, 1.0, 0.3, key=k("w12g-r"))
@@ -193,8 +193,8 @@ def w12_gcc():
                "With mic spacing d, the delay gives the angle: cos θ = c·τ / d.")
 
 
-@viz("w13_masks")
-def w13_masks():
+@viz("w15_masks")
+def w15_masks():
     c1, c2 = st.columns(2)
     snr = c1.slider("Input SNR (dB)", -10, 15, 0, key=k("w13m-s"))
     kind = c2.selectbox("Noise", S.NOISE_KINDS, index=3, key=k("w13m-n"))
@@ -218,8 +218,8 @@ def w13_masks():
     play(S.istft(M * Y, length=len(x)), label=f"applying the oracle {pick}")
 
 
-@viz("w13_phase")
-def w13_phase():
+@viz("w15_phase")
+def w15_phase():
     st.markdown("**Does phase matter?** Clean magnitude combined with noisy phase, and the reverse.")
     snr = st.slider("Input SNR (dB)", -10, 10, -5, key=k("w13p-s"))
     x, y, n, _ = _mix(snr, "white", seed=8)
@@ -234,8 +234,8 @@ def w13_phase():
                "time-domain models (Conv-TasNet).")
 
 
-@viz("w14_pit")
-def w14_pit():
+@viz("w16_pit")
+def w16_pit():
     st.markdown("**The permutation problem.** A network separates a two-talker mix into output 1 and output 2 — but "
                 "which output should be which speaker?")
     swap = st.toggle("The network happens to output the speakers in the other order", value=True, key=k("w14p-sw"))
@@ -257,8 +257,8 @@ def w14_pit():
     play(a + b, label="the mixture")
 
 
-@viz("w14_blur")
-def w14_blur():
+@viz("w16_blur")
+def w16_blur():
     st.markdown("**Why generative models?** When several clean signals are plausible for one noisy input, a regression "
                 "model (MSE) predicts their *average* — over-smoothed, 'muffled' output.")
     amb = st.slider("Ambiguity (how far apart the plausible answers are)", 0.0, 3.0, 2.0, key=k("w14b-a"))
@@ -279,8 +279,8 @@ def w14_blur():
                "wasn't there (hallucination), which matters for ASR and forensics.")
 
 
-@viz("w14_diffusion")
-def w14_diffusion():
+@viz("w16_diffusion")
+def w16_diffusion():
     st.markdown("**Diffusion in 2-D.** Data = a few clusters ('clean speech'). Forward: add noise until it's a blob. "
                 "Reverse: follow the score back.")
     steps = st.slider("Reverse steps taken (of 50)", 0, 50, 25, key=k("w14d-s"))

@@ -3,7 +3,7 @@ import streamlit as st
 from speechprep.figures import render
 from speechprep.ui import lab_intro
 
-lab_intro(19, "Embedded budget calculator",
+lab_intro(25, "Embedded budget calculator",
           "Real-time = every block finishes before its deadline. Latency = frame + look-ahead + compute + I/O "
           "buffering (+ decision logic). Utilisation = compute/hop must stay well below 1, and the **tail** (rare slow "
           "blocks) causes glitches. Memory = weights × bits/8 + activations + state; compute in MAC/s vs what the chip "
@@ -18,10 +18,10 @@ lab_intro(19, "Embedded budget calculator",
 
 t1, t2, t3, t4 = st.tabs(["Latency terms", "Deadlines & jitter", "Will it fit?", "Hardware classes"])
 with t1:
-    render("w19_latency_terms")
+    render("w25_latency_terms")
 with t2:
-    render("w19_jitter")
+    render("w25_jitter")
 with t3:
-    render("w19_fit")
+    render("w25_fit")
 with t4:
-    render("w19_chips")
+    render("w25_chips")

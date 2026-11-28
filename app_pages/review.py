@@ -15,7 +15,7 @@ st.title("Review (spaced repetition)")
 st.markdown(
     "Every question joins your deck on the day it's taught. Say the answer **out loud**, reveal, then "
     "rate yourself honestly. *Again* brings it back tomorrow; *Good* and *Easy* push it further out. "
-    "Ten minutes a day here is what makes twenty weeks of material stick."
+    "Ten minutes a day here is what makes twenty-six weeks of material stick."
 )
 
 with st.sidebar:

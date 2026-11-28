@@ -8,13 +8,13 @@ st.title("Crash course in a week")
 st.markdown("Interview or project starting soon? Seven days, ~2–3 hours each: the essential theory sections, the labs "
             "that build intuition fastest, and the ★ questions to answer out loud.")
 PLAN = [
-    ("Sound, spectrograms and speech", [(1, 3), (2, 2), (2, 4), (3, 1)], ["spectrogram", "source_filter"]),
-    ("VAD and turn-taking", [(4, 3), (5, 2), (5, 3)], ["classic_vad", "turn_taking"]),
-    ("ASR from HMMs to transducers", [(6, 2), (7, 2), (7, 4), (8, 5)], ["ctc", "streaming"]),
-    ("Modern ASR: SSL, Whisper, LLM decoders", [(9, 1), (9, 2), (9, 5), (10, 5)], ["decoding"]),
-    ("Speech enhancement", [(11, 3), (12, 4), (13, 3), (13, 4), (14, 3)], ["classic_se", "masks"]),
-    ("TTS, codecs and audio LLMs", [(15, 4), (16, 4), (17, 2), (18, 2), (18, 4)], ["codec", "voice_agent"]),
-    ("Real-time embedded", [(19, 2), (19, 3), (20, 2), (20, 5)], ["embedded_budget", "fixed_point"]),
+    ("Sound, spectrograms and speech", [(1, 3), (2, 2), (2, 4), (4, 1)], ["spectrogram", "source_filter"]),
+    ("VAD and turn-taking", [(6, 3), (7, 2), (7, 3)], ["classic_vad", "turn_taking"]),
+    ("ASR from HMMs to transducers", [(8, 2), (9, 2), (9, 4), (10, 5)], ["ctc", "streaming"]),
+    ("Modern ASR: SSL, Whisper, LLM decoders", [(11, 1), (11, 2), (11, 5), (12, 5)], ["decoding"]),
+    ("Speech enhancement", [(13, 3), (14, 4), (15, 3), (15, 4), (16, 3)], ["classic_se", "masks"]),
+    ("TTS, codecs and audio LLMs", [(20, 4), (21, 4), (23, 2), (24, 2), (24, 4)], ["codec", "voice_agent"]),
+    ("Real-time embedded", [(25, 2), (25, 3), (26, 2), (26, 5)], ["embedded_budget", "fixed_point"]),
 ]
 weeks = content.weeks()
 for i, (title, secs, labs) in enumerate(PLAN, 1):
