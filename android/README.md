@@ -106,7 +106,7 @@ and Whisper prefer.
 pip install torch onnx onnxruntime scipy soundfile pystoi
 git clone https://github.com/microsoft/MS-SNSD        # clean_train (VCTK), noise_train, clean_test, noise_test
 python tools/train_neural_ns.py --clean-dir MS-SNSD/clean_train --noise-dir MS-SNSD/noise_train \
-       --val-clean-dir MS-SNSD/clean_test --val-noise-dir MS-SNSD/noise_test --steps 6000
+       --val-clean-dir MS-SNSD/clean_test --val-noise-dir MS-SNSD/noise_test --steps 1500   # the shipped model (~7 min on 2 cores)
 python tools/train_neural_ns.py --synthetic --steps 300     # 2-minute smoke test without any data
 ```
 
