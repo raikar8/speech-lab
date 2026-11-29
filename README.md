@@ -128,3 +128,7 @@ exercises/ solutions/ tests/exercises/
 android/                Pocket Voice Agent (Android Studio project) + tools/export_whisper_onnx.py
 tools/                  make_stubs.py, java-test-shim/ (run Android core tests on a JDK)
 ```
+
+## How it was built
+
+Lessons from building Speech Lab with Claude, and how to run the next version: [docs/RETROSPECTIVE.md](docs/RETROSPECTIVE.md). Instructions for Claude Code: [CLAUDE.md](CLAUDE.md).
